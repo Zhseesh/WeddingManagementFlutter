@@ -75,11 +75,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final messenger = ScaffoldMessenger.of(context);
     messenger.showSnackBar(const SnackBar(content: Text('Menyiapkan backup...')));
     try {
-      final json = await ref.read(backupServiceProvider).exportToJson();
-      final dir = await getTemporaryDirectory();
-      final stamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
-      final file = File('${dir.path}/backup_wedding_$stamp.json');
-      await file.writeAsString(json);
+      final file = await ref.read(backupServiceProvider).writeBackupFile();
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],

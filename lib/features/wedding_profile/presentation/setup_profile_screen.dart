@@ -3,8 +3,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:weddingmanagementf/app/app_init.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
+import 'package:weddingmanagementf/features/backup/presentation/providers/backup_providers.dart';
 import 'package:weddingmanagementf/features/wedding_profile/data/wedding_profile_model.dart';
 import 'package:weddingmanagementf/features/wedding_profile/presentation/providers/wedding_profile_providers.dart';
 
@@ -99,6 +101,22 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
     }
   }
 
+  Future<void> _exportJson() async {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(const SnackBar(content: Text('Menyiapkan backup...')));
+    try {
+      final file = await ref.read(backupServiceProvider).writeBackupFile();
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path)],
+          subject: 'Backup Wedding Management',
+        ),
+      );
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('Gagal backup: $e')));
+    }
+  }
+
   void _showSnack(String message) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
@@ -182,6 +200,12 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
                 child: _submitting
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                     : const Text('Simpan & Lanjut'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _exportJson,
+                icon: const Icon(LucideIcons.download),
+                label: const Text('Export JSON'),
               ),
             ],
           ),

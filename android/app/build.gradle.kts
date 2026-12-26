@@ -16,7 +16,7 @@ if (keystorePropertiesFile.exists()) {
 
 extensions.configure<ApplicationExtension>("android") {
     namespace = "com.zsheesh.weddingmanagementf"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = maxOf(37, flutter.compileSdkVersion)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
