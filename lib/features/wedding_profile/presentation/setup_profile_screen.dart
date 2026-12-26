@@ -1,9 +1,11 @@
+import 'dart:convert';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:weddingmanagementf/app/app_init.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
 import 'package:weddingmanagementf/features/backup/presentation/providers/backup_providers.dart';
@@ -101,19 +103,66 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
     }
   }
 
-  Future<void> _exportJson() async {
+  Future<void> _importJson() async {
     final messenger = ScaffoldMessenger.of(context);
-    messenger.showSnackBar(const SnackBar(content: Text('Menyiapkan backup...')));
+
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['json'],
+    );
+    if (files.isEmpty) return;
+    final file = files.first;
+
+    final String raw;
     try {
-      final file = await ref.read(backupServiceProvider).writeBackupFile();
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path)],
-          subject: 'Backup Wedding Management',
-        ),
+      raw = utf8.decode(await file.readAsBytes());
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Gagal membaca file.')),
       );
+      return;
+    }
+
+    final err = ref.read(backupServiceProvider).validateJson(raw);
+    if (err != null) {
+      messenger.showSnackBar(SnackBar(content: Text('File tidak valid: $err')));
+      return;
+    }
+
+    if (!mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Import data?'),
+        content: const Text(
+          'Semua data saat ini akan DIGANTI dengan data dari file backup.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Import'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+
+    setState(() => _submitting = true);
+    try {
+      await ref.read(backupServiceProvider).importFromJson(raw);
+      await markOnboardingDone();
+      ref.invalidate(activeWeddingProfileProvider);
+      ref.invalidate(appInitProvider);
+      if (!mounted) return;
+      context.go('/app');
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('Gagal backup: $e')));
+      if (!mounted) return;
+      setState(() => _submitting = false);
+      messenger.showSnackBar(SnackBar(content: Text('Import gagal: $e')));
     }
   }
 
@@ -203,9 +252,9 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
               ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
-                onPressed: _exportJson,
-                icon: const Icon(LucideIcons.download),
-                label: const Text('Export JSON'),
+                onPressed: _submitting ? null : _importJson,
+                icon: const Icon(LucideIcons.upload),
+                label: const Text('Import JSON'),
               ),
             ],
           ),
