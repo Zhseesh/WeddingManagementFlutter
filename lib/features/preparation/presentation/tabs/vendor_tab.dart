@@ -95,7 +95,9 @@ class _VendorTabState extends ConsumerState<VendorTab> {
                   child: Padding(
                     padding: const EdgeInsets.all(32),
                     child: Text(
-                      'Belum ada vendor.\nTekan + untuk menambah.',
+                      items.isEmpty
+                          ? 'Belum ada vendor.\nTekan + untuk menambah.'
+                          : 'Tidak ada vendor yang cocok.',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 12, color: palette.muted),
                     ),
@@ -111,7 +113,7 @@ class _VendorTabState extends ConsumerState<VendorTab> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
                   itemCount: filtered.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (_, i) {
                     final item = filtered[i];
                     return Card(

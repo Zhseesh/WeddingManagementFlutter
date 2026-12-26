@@ -6,6 +6,7 @@ import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
 import 'package:weddingmanagementf/features/budget/data/budget_model.dart';
 import 'package:weddingmanagementf/features/budget/presentation/providers/budget_providers.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
+import 'package:weddingmanagementf/features/reports/presentation/providers/report_providers.dart';
 
 class BudgetScreen extends ConsumerWidget {
   const BudgetScreen({super.key});
@@ -59,6 +60,8 @@ class BudgetScreen extends ConsumerWidget {
       );
       ref.invalidate(categorySpendingProvider);
       ref.invalidate(budgetCategoriesProvider);
+      ref.invalidate(dashboardDataProvider);
+      ref.invalidate(reportDataProvider);
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal: $e')));
@@ -156,11 +159,83 @@ class BudgetScreen extends ConsumerWidget {
         ref.invalidate(categorySpendingProvider);
         ref.invalidate(budgetCategoriesProvider);
         ref.invalidate(dashboardDataProvider);
+      ref.invalidate(reportDataProvider);
       }
     } else if (action == 'save') {
       await ref.read(budgetRepositoryProvider).updateCategoryAllocation(cat.id!, CurrencyFormatter.parse(ctrl.text));
       ref.invalidate(categorySpendingProvider);
       ref.invalidate(dashboardDataProvider);
+      ref.invalidate(reportDataProvider);
+    }
+  }
+
+  Future<void> _editTotal(BuildContext context, WidgetRef ref, BudgetModel budget) async {
+    final ctrl = TextEditingController(
+      text: CurrencyFormatter.format(budget.totalAmount).replaceAll('Rp ', ''),
+    );
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        final palette = AppTheme.of(ctx);
+        final keyboardPadding = MediaQuery.viewInsetsOf(ctx).bottom;
+        final safeAreaPadding = MediaQuery.paddingOf(ctx).bottom;
+        return Padding(
+          padding: EdgeInsets.only(bottom: keyboardPadding),
+          child: Container(
+            decoration: BoxDecoration(
+              color: palette.surface,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + safeAreaPadding),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Total Anggaran',
+                    style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: palette.ink)),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: ctrl,
+                  keyboardType: TextInputType.number,
+                  autofocus: true,
+                  decoration: const InputDecoration(
+                      labelText: 'Total Anggaran', prefixText: 'Rp '),
+                ),
+                const SizedBox(height: 24),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(ctx, 'save'),
+                  style: ElevatedButton.styleFrom(minimumSize: const Size(0, 46)),
+                  child: const Text('Simpan Perubahan'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    final newTotal = CurrencyFormatter.parse(ctrl.text);
+    ctrl.dispose();
+    if (action != 'save' || !context.mounted) return;
+    if (newTotal <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Total anggaran harus lebih dari Rp0.')),
+      );
+      return;
+    }
+    try {
+      await ref.read(budgetRepositoryProvider).updateTotalAmount(budget.id!, newTotal);
+      ref.invalidate(activeBudgetProvider);
+      ref.invalidate(budgetSummaryProvider);
+      ref.invalidate(dashboardDataProvider);
+      ref.invalidate(reportDataProvider);
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal: $e')));
     }
   }
 
@@ -180,6 +255,32 @@ class BudgetScreen extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
         children: [
+          budgetAsync.maybeWhen(
+            data: (b) => b == null
+                ? const SizedBox.shrink()
+                : Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: ListTile(
+                      leading: Icon(LucideIcons.wallet,
+                          color: Theme.of(context).colorScheme.primary),
+                      title: Text('Total Anggaran',
+                          style: TextStyle(fontSize: 12, color: palette.muted)),
+                      subtitle: Text(
+                        CurrencyFormatter.format(b.totalAmount),
+                        style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: palette.ink),
+                      ),
+                      trailing: IconButton(
+                        icon: const Icon(LucideIcons.pencil, size: 18),
+                        tooltip: 'Ubah total anggaran',
+                        onPressed: () => _editTotal(context, ref, b),
+                      ),
+                    ),
+                  ),
+            orElse: () => const SizedBox.shrink(),
+          ),
           Row(
             children: [
               Text('Kategori',

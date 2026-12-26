@@ -10,6 +10,7 @@
 .svn/
 .androidpe/
 migrate_working_dir/
+opencodew.txt
 
 # IntelliJ related
 *.iml

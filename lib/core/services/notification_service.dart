@@ -111,7 +111,7 @@ class NotificationService {
       const androidSettings =
           AndroidInitializationSettings('@mipmap/ic_launcher');
       await _plugin.initialize(
-        const InitializationSettings(android: androidSettings),
+        settings: const InitializationSettings(android: androidSettings),
         onDidReceiveNotificationResponse: _onNotificationTap,
       );
 
@@ -172,10 +172,10 @@ class NotificationService {
     if (!_initialized) await init();
     try {
       await _plugin.show(
-        id,
-        title,
-        body,
-        const NotificationDetails(
+        id: id,
+        title: title,
+        body: body,
+        notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
             _channelId,
             _channelName,
@@ -225,13 +225,11 @@ class NotificationService {
 
     try {
       await _plugin.zonedSchedule(
-        id,
-        title,
-        body,
-        tz.TZDateTime.from(when, tz.local),
-        notificationDetails,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: tz.TZDateTime.from(when, tz.local),
+        notificationDetails: notificationDetails,
         androidScheduleMode: mode,
         payload: effectivePayload,
       );
@@ -239,13 +237,11 @@ class NotificationService {
       if (e.code == 'exact_alarms_not_permitted') {
         try {
           await _plugin.zonedSchedule(
-            id,
-            title,
-            body,
-            tz.TZDateTime.from(when, tz.local),
-            notificationDetails,
-            uiLocalNotificationDateInterpretation:
-                UILocalNotificationDateInterpretation.absoluteTime,
+            id: id,
+            title: title,
+            body: body,
+            scheduledDate: tz.TZDateTime.from(when, tz.local),
+            notificationDetails: notificationDetails,
             androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
             payload: effectivePayload,
           );
@@ -257,7 +253,7 @@ class NotificationService {
   Future<void> cancel(int id) async {
     if (!_initialized) await init();
     try {
-      await _plugin.cancel(id);
+      await _plugin.cancel(id: id);
     } catch (_) {}
   }
 }

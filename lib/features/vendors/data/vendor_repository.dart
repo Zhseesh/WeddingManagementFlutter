@@ -78,12 +78,15 @@ class VendorRepository {
       ..remove('created_at')
       ..remove('updated_at');
     map['updated_at'] = DateTime.now().toIso8601String();
-    await db.update(
-      'vendors',
-      map,
-      where: 'id = ?',
-      whereArgs: [v.id],
-    );
+    await db.transaction((txn) async {
+      await txn.update(
+        'vendors',
+        map,
+        where: 'id = ?',
+        whereArgs: [v.id],
+      );
+      await _recalcVendorStatus(txn, v.id!, map['updated_at'] as String);
+    });
   }
 
   /// Rekam pembayaran: transaksi (expense) + relasi vendor_payments
@@ -100,6 +103,25 @@ class VendorRepository {
     final db = await _dbHelper.database;
     return db.transaction<int>((txn) async {
       final now = DateTime.now().toIso8601String();
+
+      if (vendor.agreedPrice > 0) {
+        final paidResult = await txn.rawQuery(
+          '''
+          SELECT COALESCE(SUM(t.amount), 0) AS total
+          FROM vendor_payments vp
+          JOIN transactions t ON vp.transaction_id = t.id
+          WHERE vp.vendor_id = ? AND t.status = 'posted'
+          ''',
+          [vendor.id],
+        );
+        final paid = Sqflite.firstIntValue(paidResult) ?? 0;
+        if (paid + amount > vendor.agreedPrice) {
+          throw StateError(
+            'Nominal melebihi sisa tagihan '
+            '(${vendor.agreedPrice - paid > 0 ? vendor.agreedPrice - paid : 0}).',
+          );
+        }
+      }
 
       final txId = await txn.insert('transactions', {
         'profile_id': vendor.profileId,
@@ -122,35 +144,8 @@ class VendorRepository {
         'created_at': now,
       });
 
-      // 3. Cek total pembayaran posted saat ini
-      final currentResult = await txn.rawQuery(
-        '''
-        SELECT COALESCE(SUM(t.amount), 0) AS total
-        FROM vendor_payments vp
-        JOIN transactions t ON vp.transaction_id = t.id
-        WHERE vp.vendor_id = ? AND t.status = 'posted'
-        ''',
-        [vendor.id],
-      );
-      final currentTotal = Sqflite.firstIntValue(currentResult) ?? 0;
-
-      // 4. Auto-update status
-      if (vendor.agreedPrice > 0 && currentTotal >= vendor.agreedPrice) {
-        await txn.update(
-          'vendors',
-          {'status': 'paid', 'updated_at': now},
-          where: "id = ? AND status != 'cancelled'",
-          whereArgs: [vendor.id],
-        );
-      } else if (currentTotal > 0) {
-        await txn.update(
-          'vendors',
-          {'status': 'dp_paid', 'updated_at': now},
-          where:
-              "id = ? AND status IN ('not_contacted', 'negotiating', 'booked')",
-          whereArgs: [vendor.id],
-        );
-      }
+      // 3. Auto-update status berdasarkan total pembayaran posted
+      await _recalcVendorStatus(txn, vendor.id!, now);
 
       return txId;
     });
@@ -158,11 +153,72 @@ class VendorRepository {
 
   Future<void> voidPayment(int transactionId) async {
     final db = await _dbHelper.database;
-    await db.update(
-      'transactions',
-      {'status': 'void', 'updated_at': DateTime.now().toIso8601String()},
+    await db.transaction((txn) async {
+      final now = DateTime.now().toIso8601String();
+      final rows = await txn.query(
+        'vendor_payments',
+        columns: ['vendor_id'],
+        where: 'transaction_id = ?',
+        whereArgs: [transactionId],
+        limit: 1,
+      );
+      await txn.update(
+        'transactions',
+        {'status': 'void', 'updated_at': now},
+        where: 'id = ?',
+        whereArgs: [transactionId],
+      );
+      if (rows.isNotEmpty) {
+        final vendorId = rows.first['vendor_id'] as int?;
+        if (vendorId != null) {
+          await _recalcVendorStatus(txn, vendorId, now);
+        }
+      }
+    });
+  }
+
+  Future<void> _recalcVendorStatus(
+    Transaction txn,
+    int vendorId,
+    String now,
+  ) async {
+    final vendorRows = await txn.query(
+      'vendors',
+      columns: ['agreed_price', 'status'],
       where: 'id = ?',
-      whereArgs: [transactionId],
+      whereArgs: [vendorId],
+      limit: 1,
+    );
+    if (vendorRows.isEmpty) return;
+    final agreedPrice = (vendorRows.first['agreed_price'] as int?) ?? 0;
+    final status = vendorRows.first['status'] as String? ?? '';
+
+    final paidResult = await txn.rawQuery(
+      '''
+      SELECT COALESCE(SUM(t.amount), 0) AS total
+      FROM vendor_payments vp
+      JOIN transactions t ON vp.transaction_id = t.id
+      WHERE vp.vendor_id = ? AND t.status = 'posted'
+      ''',
+      [vendorId],
+    );
+    final paid = Sqflite.firstIntValue(paidResult) ?? 0;
+
+    String newStatus;
+    if (agreedPrice > 0 && paid >= agreedPrice) {
+      newStatus = 'paid';
+    } else if (paid > 0) {
+      newStatus = 'dp_paid';
+    } else if (status == 'paid' || status == 'dp_paid') {
+      newStatus = 'booked';
+    } else {
+      return;
+    }
+    await txn.update(
+      'vendors',
+      {'status': newStatus, 'updated_at': now},
+      where: "id = ? AND status != 'cancelled'",
+      whereArgs: [vendorId],
     );
   }
 }

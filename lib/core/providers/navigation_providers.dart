@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 /// Main tab (Beranda, Persiapan, Keuangan, Laporan, Profil)
 final mainTabProvider = StateProvider<int>((ref) => 0);

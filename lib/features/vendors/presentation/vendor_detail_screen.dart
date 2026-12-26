@@ -6,6 +6,7 @@ import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
 import 'package:weddingmanagementf/features/budget/presentation/providers/budget_providers.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
+import 'package:weddingmanagementf/features/reports/presentation/providers/report_providers.dart';
 import 'package:weddingmanagementf/features/transactions/presentation/providers/transaction_providers.dart';
 import 'package:weddingmanagementf/features/vendors/data/vendor_model.dart';
 import 'package:weddingmanagementf/features/vendors/presentation/payment_form_sheet.dart';
@@ -34,6 +35,7 @@ class VendorDetailScreen extends ConsumerWidget {
     ref.invalidate(vendorListProvider);
     ref.invalidate(transactionListProvider);
     ref.invalidate(dashboardDataProvider);
+      ref.invalidate(reportDataProvider);
     ref.invalidate(budgetSummaryProvider);
     ref.invalidate(categorySpendingProvider);
   }

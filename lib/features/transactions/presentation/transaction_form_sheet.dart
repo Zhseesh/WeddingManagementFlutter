@@ -6,6 +6,7 @@ import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
 import 'package:weddingmanagementf/features/budget/presentation/providers/budget_providers.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
+import 'package:weddingmanagementf/features/reports/presentation/providers/report_providers.dart';
 import 'package:weddingmanagementf/features/preparation/presentation/sheets/form_sheet_scaffold.dart';
 import 'package:weddingmanagementf/features/transactions/data/transaction_model.dart';
 import 'package:weddingmanagementf/features/transactions/presentation/providers/transaction_providers.dart';
@@ -89,6 +90,7 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
 
       ref.invalidate(transactionListProvider);
       ref.invalidate(dashboardDataProvider);
+      ref.invalidate(reportDataProvider);
       ref.invalidate(budgetSummaryProvider);
       ref.invalidate(categorySpendingProvider);
 

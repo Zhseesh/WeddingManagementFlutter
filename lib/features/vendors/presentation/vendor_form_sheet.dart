@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
+import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:weddingmanagementf/features/preparation/presentation/sheets/form_sheet_scaffold.dart';
+import 'package:weddingmanagementf/features/reports/presentation/providers/report_providers.dart';
 import 'package:weddingmanagementf/features/vendors/data/vendor_model.dart';
 import 'package:weddingmanagementf/features/vendors/presentation/providers/vendor_providers.dart';
 import 'package:weddingmanagementf/features/wedding_profile/presentation/providers/wedding_profile_providers.dart';
@@ -108,6 +110,8 @@ class _VendorFormSheetState extends ConsumerState<_VendorFormSheet> {
             ));
       }
       ref.invalidate(vendorListProvider);
+      ref.invalidate(dashboardDataProvider);
+      ref.invalidate(reportDataProvider);
       if (_isEdit && widget.initial!.id != null) {
         ref.invalidate(vendorDetailProvider(widget.initial!.id!));
       }

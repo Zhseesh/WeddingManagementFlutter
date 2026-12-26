@@ -5,21 +5,27 @@ import 'package:intl/intl.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
 import 'package:weddingmanagementf/features/installments/data/installment_model.dart';
+import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:weddingmanagementf/features/installments/presentation/providers/installment_providers.dart';
+import 'package:weddingmanagementf/features/reports/presentation/providers/report_providers.dart';
 import 'package:weddingmanagementf/features/preparation/presentation/sheets/form_sheet_scaffold.dart';
 import 'package:weddingmanagementf/features/wedding_profile/presentation/providers/wedding_profile_providers.dart';
 
-Future<void> showInstallmentFormSheet(BuildContext context) {
+Future<void> showInstallmentFormSheet(
+  BuildContext context, {
+  InstallmentDetail? initial,
+}) {
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => const _InstallmentFormSheet(),
+    builder: (_) => _InstallmentFormSheet(initial: initial),
   );
 }
 
 class _InstallmentFormSheet extends ConsumerStatefulWidget {
-  const _InstallmentFormSheet();
+  final InstallmentDetail? initial;
+  const _InstallmentFormSheet({this.initial});
   @override
   ConsumerState<_InstallmentFormSheet> createState() =>
       _InstallmentFormSheetState();
@@ -36,10 +42,33 @@ class _InstallmentFormSheetState extends ConsumerState<_InstallmentFormSheet> {
   final List<_ScheduleDraft> _schedules = [];
   bool _saving = false;
 
+  bool get _isEdit => widget.initial != null;
+
   @override
   void initState() {
     super.initState();
-    _schedules.add(_ScheduleDraft(dueDate: DateTime.now()));
+    final detail = widget.initial;
+    if (detail != null) {
+      final inst = detail.summary.installment;
+      _nameCtrl.text = inst.name;
+      _totalCtrl.text =
+          CurrencyFormatter.format(inst.totalAmount).replaceAll('Rp ', '');
+      _notesCtrl.text = inst.notes ?? '';
+      _startDate = inst.startDate ?? DateTime.now();
+      _categoryId = inst.vendorId;
+      for (final sw in detail.schedules) {
+        _schedules.add(_ScheduleDraft(
+          id: sw.schedule.id,
+          dueDate: sw.schedule.dueDate,
+          initialAmount: CurrencyFormatter.format(sw.schedule.amount)
+              .replaceAll('Rp ', ''),
+          paidAmount: sw.totalPaid,
+        ));
+      }
+    }
+    if (_schedules.isEmpty) {
+      _schedules.add(_ScheduleDraft(dueDate: DateTime.now()));
+    }
   }
 
   @override
@@ -77,38 +106,72 @@ class _InstallmentFormSheetState extends ConsumerState<_InstallmentFormSheet> {
       );
       return;
     }
+    final detail = widget.initial;
+    if (detail != null && total < detail.summary.totalPaid) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Total tagihan tidak boleh lebih kecil dari yang sudah dibayar (${CurrencyFormatter.format(detail.summary.totalPaid)}).')),
+      );
+      return;
+    }
+    if (detail != null) {
+      for (final d in _schedules) {
+        final newAmount = CurrencyFormatter.parse(d.amountCtrl.text);
+        if (d.paidAmount > 0 && newAmount < d.paidAmount) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Nominal termin tidak boleh lebih kecil dari yang sudah dibayar (${CurrencyFormatter.format(d.paidAmount)}).')),
+          );
+          return;
+        }
+      }
+    }
 
     setState(() => _saving = true);
     try {
       final profile = await ref.read(activeWeddingProfileProvider.future);
       if (profile?.id == null) return;
 
+      final old = detail?.summary.installment;
       final installment = InstallmentModel(
-        profileId: profile!.id!,
+        id: old?.id,
+        profileId: old?.profileId ?? profile!.id!,
         vendorId: _categoryId,
         name: _nameCtrl.text.trim(),
         totalAmount: total,
         startDate: _startDate,
         notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
-        status: 'active',
-        createdAt: DateTime.now(),
+        status: old?.status ?? 'active',
+        createdAt: old?.createdAt ?? DateTime.now(),
         updatedAt: DateTime.now(),
       );
 
       final schedules = _schedules.asMap().entries.map((e) => ScheduleModel(
-        installmentId: 0,
+        id: e.value.id,
+        installmentId: old?.id ?? 0,
         sequenceNumber: e.key + 1,
         dueDate: e.value.dueDate,
         amount: CurrencyFormatter.parse(e.value.amountCtrl.text),
         status: 'pending',
       )).toList();
 
-      await ref.read(installmentRepositoryProvider).createInstallment(
-        installment: installment,
-        schedules: schedules,
-      );
-      
+      final repo = ref.read(installmentRepositoryProvider);
+      if (_isEdit) {
+        await repo.updateInstallment(
+          installment: installment,
+          schedules: schedules,
+        );
+        ref.invalidate(installmentDetailProvider(old!.id!));
+        ref.invalidate(scheduleByIdProvider);
+        ref.invalidate(schedulePaidProvider);
+      } else {
+        await repo.createInstallment(
+          installment: installment,
+          schedules: schedules,
+        );
+      }
+
       ref.invalidate(installmentListProvider);
+      ref.invalidate(dashboardDataProvider);
+      ref.invalidate(reportDataProvider);
       if (!mounted) return;
       Navigator.pop(context);
     } catch (e) {
@@ -123,7 +186,7 @@ class _InstallmentFormSheetState extends ConsumerState<_InstallmentFormSheet> {
   Widget build(BuildContext context) {
     final palette = AppTheme.of(context);
     return FormSheetScaffold(
-      title: 'Tambah Cicilan',
+      title: _isEdit ? 'Edit Cicilan' : 'Tambah Cicilan',
       onSave: _submit,
       saving: _saving,
       child: Form(
@@ -162,8 +225,10 @@ class _InstallmentFormSheetState extends ConsumerState<_InstallmentFormSheet> {
             ..._schedules.asMap().entries.map((e) => _ScheduleCard(
               index: e.key,
               draft: e.value,
-              onRemove: _schedules.length > 1 ? () {
-                setState(() => _schedules.removeAt(e.key));
+              onRemove: _schedules.length > 1 && e.value.paidAmount == 0 ? () {
+                setState(() {
+                  _schedules.removeAt(e.key).amountCtrl.dispose();
+                });
               } : null,
               onDateChanged: (date) => setState(() => e.value.dueDate = date),
               onAmountChanged: () => setState(() {}),
@@ -198,10 +263,16 @@ class _InstallmentFormSheetState extends ConsumerState<_InstallmentFormSheet> {
 }
 
 class _ScheduleDraft {
+  final int? id;
   DateTime dueDate;
   final TextEditingController amountCtrl;
-  _ScheduleDraft({required this.dueDate, String initialAmount = ''})
-      : amountCtrl = TextEditingController(text: initialAmount);
+  final int paidAmount;
+  _ScheduleDraft({
+    this.id,
+    required this.dueDate,
+    String initialAmount = '',
+    this.paidAmount = 0,
+  }) : amountCtrl = TextEditingController(text: initialAmount);
 }
 
 class _ScheduleCard extends StatelessWidget {

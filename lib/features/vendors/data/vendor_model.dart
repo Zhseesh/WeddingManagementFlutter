@@ -92,31 +92,43 @@ class VendorModel {
     );
   }
 
+  static const Object _unset = Object();
+
   VendorModel copyWith({
-    int? categoryId,
+    Object? categoryId = _unset,
     String? name,
-    String? contactName,
-    String? phone,
-    String? address,
+    Object? contactName = _unset,
+    Object? phone = _unset,
+    Object? address = _unset,
     int? agreedPrice,
-    DateTime? bookingDate,
-    DateTime? eventDate,
+    Object? bookingDate = _unset,
+    Object? eventDate = _unset,
     String? status,
-    String? notes,
+    Object? notes = _unset,
   }) {
     return VendorModel(
       id: id,
       profileId: profileId,
-      categoryId: categoryId ?? this.categoryId,
+      categoryId: identical(categoryId, _unset)
+          ? this.categoryId
+          : categoryId as int?,
       name: name ?? this.name,
-      contactName: contactName ?? this.contactName,
-      phone: phone ?? this.phone,
-      address: address ?? this.address,
+      contactName: identical(contactName, _unset)
+          ? this.contactName
+          : contactName as String?,
+      phone: identical(phone, _unset) ? this.phone : phone as String?,
+      address: identical(address, _unset)
+          ? this.address
+          : address as String?,
       agreedPrice: agreedPrice ?? this.agreedPrice,
-      bookingDate: bookingDate ?? this.bookingDate,
-      eventDate: eventDate ?? this.eventDate,
+      bookingDate: identical(bookingDate, _unset)
+          ? this.bookingDate
+          : bookingDate as DateTime?,
+      eventDate: identical(eventDate, _unset)
+          ? this.eventDate
+          : eventDate as DateTime?,
       status: status ?? this.status,
-      notes: notes ?? this.notes,
+      notes: identical(notes, _unset) ? this.notes : notes as String?,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );

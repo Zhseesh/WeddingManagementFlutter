@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:weddingmanagementf/core/providers/app_providers.dart';
 import 'package:weddingmanagementf/features/reminders/data/reminder_model.dart';
 import 'package:weddingmanagementf/features/reminders/data/reminder_repository.dart';

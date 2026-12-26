@@ -6,7 +6,9 @@ import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
 import 'package:weddingmanagementf/features/budget/presentation/providers/budget_providers.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
+import 'package:weddingmanagementf/features/reports/presentation/providers/report_providers.dart';
 import 'package:weddingmanagementf/features/installments/data/installment_model.dart';
+import 'package:weddingmanagementf/features/installments/presentation/installment_form_sheet.dart';
 import 'package:weddingmanagementf/features/installments/presentation/installment_payment_form_sheet.dart';
 import 'package:weddingmanagementf/features/installments/presentation/providers/installment_providers.dart';
 import 'package:weddingmanagementf/features/transactions/presentation/providers/transaction_providers.dart';
@@ -31,6 +33,8 @@ class InstallmentDetailScreen extends ConsumerWidget {
     await ref.read(installmentRepositoryProvider).cancelInstallment(installmentId);
     ref.invalidate(installmentDetailProvider(installmentId));
     ref.invalidate(installmentListProvider);
+    ref.invalidate(dashboardDataProvider);
+    ref.invalidate(reportDataProvider);
   }
 
   Future<void> _voidPayment(BuildContext context, WidgetRef ref, InstallmentPaymentRecord p, int scheduleId) async {
@@ -55,6 +59,7 @@ class InstallmentDetailScreen extends ConsumerWidget {
     ref.invalidate(installmentListProvider);
     ref.invalidate(transactionListProvider);
     ref.invalidate(dashboardDataProvider);
+      ref.invalidate(reportDataProvider);
     ref.invalidate(budgetSummaryProvider);
     ref.invalidate(categorySpendingProvider);
   }
@@ -69,10 +74,22 @@ class InstallmentDetailScreen extends ConsumerWidget {
           async.maybeWhen(
             data: (d) => d == null
                 ? const SizedBox.shrink()
-                : IconButton(
-                    icon: const Icon(LucideIcons.circleX),
-                    tooltip: 'Batalkan cicilan',
-                    onPressed: d.summary.installment.status == 'cancelled' ? null : () => _cancelInstallment(context, ref),
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(LucideIcons.pencil),
+                        tooltip: 'Edit cicilan',
+                        onPressed: d.summary.installment.status == 'cancelled'
+                            ? null
+                            : () => showInstallmentFormSheet(context, initial: d),
+                      ),
+                      IconButton(
+                        icon: const Icon(LucideIcons.circleX),
+                        tooltip: 'Batalkan cicilan',
+                        onPressed: d.summary.installment.status == 'cancelled' ? null : () => _cancelInstallment(context, ref),
+                      ),
+                    ],
                   ),
             orElse: () => const SizedBox.shrink(),
           ),
