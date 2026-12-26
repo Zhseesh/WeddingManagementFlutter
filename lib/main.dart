@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'app/app.dart';
 import 'core/services/notification_service.dart';
+import 'core/services/self_update_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,6 +16,7 @@ Future<void> main() async {
 
   await NotificationService.instance.init();
   unawaited(NotificationService.instance.rescheduleAllPending());
+  await SelfUpdateService().cleanupApk();
 
   runApp(
     UncontrolledProviderScope(

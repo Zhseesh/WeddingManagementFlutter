@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -21,6 +22,7 @@ import 'package:weddingmanagementf/features/engagement/presentation/providers/en
 import 'package:weddingmanagementf/features/guests/presentation/providers/guest_providers.dart';
 import 'package:weddingmanagementf/features/installments/presentation/providers/installment_providers.dart';
 import 'package:weddingmanagementf/core/providers/navigation_providers.dart';
+import 'package:weddingmanagementf/core/services/self_update_service.dart';
 import 'package:weddingmanagementf/features/reminders/presentation/providers/reminder_providers.dart';
 import 'package:weddingmanagementf/features/reports/presentation/providers/report_providers.dart';
 import 'package:weddingmanagementf/features/transactions/presentation/providers/transaction_providers.dart';
@@ -37,6 +39,8 @@ class ProfileScreen extends ConsumerStatefulWidget {
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   String _appVersion = '1.0.0';
+  bool _checkingUpdate = false;
+  final SelfUpdateService _updateService = SelfUpdateService();
 
   @override
   void initState() {
@@ -172,6 +176,176 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  Future<void> _checkUpdate() async {
+    if (_checkingUpdate) return;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _checkingUpdate = true);
+    try {
+      final info = await PackageInfo.fromPlatform();
+      final result = await _updateService.checkForUpdate(info.version);
+      if (!mounted) return;
+      if (result.updateAvailable) {
+        _showUpdateDialog(context, result, info.version);
+      } else {
+        _showUpToDateDialog(context, info.version);
+      }
+    } on NoReleaseException catch (e) {
+      if (!mounted) return;
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (e) {
+      if (!mounted) return;
+      messenger.showSnackBar(SnackBar(content: Text('Gagal cek update: $e')));
+    } finally {
+      if (mounted) setState(() => _checkingUpdate = false);
+    }
+  }
+
+  void _showUpdateDialog(
+    BuildContext context,
+    UpdateCheckResult result,
+    String currentVersion,
+  ) {
+    final latest = result.latestVersion ?? '-';
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Update tersedia'),
+        content: Text(
+          result.apkUrl == null
+              ? 'Versi $latest tersedia, tetapi APK tidak ditemukan di release. '
+                  'Versi saat ini $currentVersion.'
+              : 'Versi $latest tersedia (versi saat ini $currentVersion). '
+                  'Unduh dan pasang pembaruan sekarang?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Nanti'),
+          ),
+          if (result.apkUrl != null)
+            FilledButton(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                unawaited(_downloadAndInstall(context, result.apkUrl!));
+              },
+              child: const Text('Download'),
+            )
+          else
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Tutup'),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _showUpToDateDialog(BuildContext context, String currentVersion) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Aplikasi sudah terbaru'),
+        content: Text('Wedding Management v$currentVersion sudah versi terbaru.'),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Tutup'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _downloadAndInstall(BuildContext context, String apkUrl) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final rootNavigator = Navigator.of(context, rootNavigator: true);
+    final progress = ValueNotifier<DownloadProgress>(
+      const DownloadProgress(0, 0),
+    );
+    bool cancelled = false;
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          title: const Text('Mengunduh update'),
+          content: ValueListenableBuilder<DownloadProgress>(
+            valueListenable: progress,
+            builder: (_, value, _) {
+              final pct = value.progress != null
+                  ? '${(value.progress! * 100).toStringAsFixed(0)}%'
+                  : '${(value.downloaded / 1024).toStringAsFixed(0)} KB';
+              final sizeText = value.total > 0
+                  ? '${_formatBytes(value.downloaded)} / ${_formatBytes(value.total)}'
+                  : '';
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  LinearProgressIndicator(value: value.progress),
+                  const SizedBox(height: 8),
+                  Text(sizeText.isEmpty ? pct : '$pct ($sizeText)'),
+                ],
+              );
+            },
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                cancelled = true;
+                Navigator.of(ctx).pop();
+              },
+              child: const Text('Batal'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    try {
+      final path = await _updateService.downloadApk(
+        apkUrl,
+        (p) => progress.value = p,
+        onCancel: () async => cancelled,
+      );
+
+      if (cancelled) {
+        await File(path).delete();
+        return;
+      }
+      if (!mounted) return;
+
+      if (rootNavigator.canPop()) rootNavigator.pop();
+      final installed = await _updateService.launchInstaller(path);
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            installed
+                ? 'Ikuti petunjuk untuk menyelesaikan instalasi.'
+                : 'Gagal membuka installer.',
+          ),
+        ),
+      );
+    } on DownloadCancelledException {
+      // Dialog sudah ditutup oleh tombol Batal.
+    } catch (e) {
+      if (!mounted || cancelled) return;
+      if (rootNavigator.canPop()) rootNavigator.pop();
+      messenger.showSnackBar(SnackBar(content: Text('Download gagal: $e')));
+    } finally {
+      progress.dispose();
+    }
+  }
+
+  String _formatBytes(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+
   void _showColorPicker(BuildContext context, WidgetRef ref) {
     Color selectedColor = ref.read(themeColorProvider);
     
@@ -242,6 +416,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onAbout: () => _showAbout(context),
                 appVersion: _appVersion,
                 onPickColor: () => _showColorPicker(context, ref),
+                onUpdate: _checkingUpdate ? () {} : _checkUpdate,
               ),
             ],
           );
@@ -390,6 +565,7 @@ class _SettingsCard extends StatelessWidget {
   final VoidCallback onAbout;
   final String appVersion;
   final VoidCallback onPickColor;
+  final VoidCallback onUpdate;
 
   const _SettingsCard({
     required this.onBackup,
@@ -398,6 +574,7 @@ class _SettingsCard extends StatelessWidget {
     required this.onAbout,
     required this.appVersion,
     required this.onPickColor,
+    required this.onUpdate,
   });
 
   @override
@@ -460,7 +637,8 @@ class _SettingsCard extends StatelessWidget {
             subtitle: 'Wedding Management v$appVersion',
             actionLabel: 'Info',
             onAction: onAbout,
-            trailingPill: 'v$appVersion',
+            trailingPill: 'Update',
+            onTrailingTap: onUpdate,
             palette: palette,
             context: context,
           ),
@@ -475,6 +653,7 @@ class _SettingsCard extends StatelessWidget {
     required String actionLabel,
     required VoidCallback onAction,
     String? trailingPill,
+    VoidCallback? onTrailingTap,
     required AppPalette palette,
     required BuildContext context, 
   }) {
@@ -494,15 +673,19 @@ class _SettingsCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           if (trailingPill != null)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: palette.softPrimary,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                trailingPill,
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary),
+            InkWell(
+              onTap: onTrailingTap,
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: palette.softPrimary,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  trailingPill,
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary),
+                ),
               ),
             )
           else

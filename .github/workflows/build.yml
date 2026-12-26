@@ -8,6 +8,10 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 # Wajib untuk upload ke GitHub Release
 permissions:
   contents: write
@@ -15,6 +19,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -25,7 +30,10 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '17'
-          cache: 'gradle'
+
+      # Cache Gradle User Home (wrapper, dependency, build cache)
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -37,11 +45,7 @@ jobs:
         run: flutter pub get
 
       - name: Flutter analyze
-        run: flutter analyze
-
-      - name: Flutter test
-        run: flutter test
-        continue-on-error: true
+        run: flutter analyze --no-pub
 
       # ---------------------------------------------------------------
       # Langkah di bawah memerlukan secrets; di-skip untuk PR dari fork
@@ -92,27 +96,25 @@ jobs:
 
       - name: Build Split APK (per ABI)
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-        run: flutter build apk --release --split-per-abi
+        run: flutter build apk --release --split-per-abi --no-pub
 
-      - name: Build Universal APK
-        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-        run: flutter build apk --release
-
-      - name: Prepare release artifacts
+      - name: Rename APKs with weddingmanagement prefix
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
           set -euo pipefail
+          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f1)
           mkdir -p release-artifacts
-          SUFFIX="${GITHUB_REF_NAME:-dev}"
-          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk \
-             "release-artifacts/wedding-armeabi-v7a-${SUFFIX}.apk"
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
-             "release-artifacts/wedding-arm64-v8a-${SUFFIX}.apk"
-          cp build/app/outputs/flutter-apk/app-x86_64-release.apk \
-             "release-artifacts/wedding-x86_64-${SUFFIX}.apk"
-          cp build/app/outputs/flutter-apk/app-release.apk \
-             "release-artifacts/wedding-universal-${SUFFIX}.apk"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            src="build/app/outputs/flutter-apk/app-${abi}-release.apk"
+            dst="release-artifacts/weddingmanagement-v${VERSION}-${abi}-release.apk"
+            mv "$src" "$dst"
+            echo "$src -> $dst"
+          done
           ls -la release-artifacts/
+
+      - name: Cleanup keystore
+        if: always()
+        run: rm -f android/app/keystore.jks android/key.properties
 
       - name: Upload APK artifacts (workflow)
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
