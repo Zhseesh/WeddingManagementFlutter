@@ -174,7 +174,8 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
   }
 }
 
-/// Tab bar Neumorphic: track cekung, pill aktif ditimbulkan di atas track.
+/// Tab bar Neumorphic: track cekung dengan pill aktif yang meluncur
+/// mengikuti posisi tab.
 class NeuTabBar extends StatelessWidget {
   final TabController controller;
   final List<String> tabs;
@@ -192,56 +193,81 @@ class NeuTabBar extends StatelessWidget {
     final neu = AppTheme.of(context);
     return Padding(
       padding: margin ?? const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: AnimatedBuilder(
-        animation: controller,
-        builder: (context, _) {
-          return NeuContainer(
-            style: NeuStyle.inset,
-            radius: 14,
-            padding: const EdgeInsets.all(4),
-            distance: 3,
-            blur: 6,
-            child: Row(
-              children: List.generate(tabs.length, (i) {
-                final active = controller.index == i;
-                return Expanded(
-                  child: Semantics(
-                    button: true,
-                    selected: active,
-                    label: tabs[i],
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => controller.animateTo(i),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        constraints: const BoxConstraints(minHeight: 40),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: active ? neu.base : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: active
-                              ? neu.extrudedShadows(distance: 3, blur: 6)
-                              : null,
-                        ),
-                        child: Text(
-                          tabs[i],
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight:
-                                active ? FontWeight.w700 : FontWeight.w500,
-                            color: active ? neu.primary : neu.muted,
-                          ),
+      child: NeuContainer(
+        style: NeuStyle.inset,
+        radius: 14,
+        padding: const EdgeInsets.all(4),
+        distance: 3,
+        blur: 6,
+        child: SizedBox(
+          height: 40,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final tabWidth = constraints.maxWidth / tabs.length;
+              return AnimatedBuilder(
+                animation: controller.animation ?? controller,
+                builder: (context, _) {
+                  final position =
+                      (controller.animation?.value ?? controller.index.toDouble())
+                          .clamp(0.0, tabs.length - 1.0);
+                  return Stack(
+                    children: [
+                      Positioned(
+                        left: position * tabWidth,
+                        top: 0,
+                        bottom: 0,
+                        width: tabWidth,
+                        child: NeuContainer(
+                          style: NeuStyle.extruded,
+                          radius: 10,
+                          color: neu.base,
+                          distance: 3,
+                          blur: 6,
                         ),
                       ),
-                    ),
-                  ),
-                );
-              }),
-            ),
-          );
-        },
+                      Row(
+                        children: List.generate(tabs.length, (i) {
+                          final active = controller.index == i;
+                          final t =
+                              (1 - (position - i).abs()).clamp(0.0, 1.0);
+                          return Expanded(
+                            child: Semantics(
+                              button: true,
+                              selected: active,
+                              label: tabs[i],
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => controller.animateTo(i),
+                                child: Center(
+                                  child: Text(
+                                    tabs[i],
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: t > 0.5
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: Color.lerp(
+                                        neu.muted,
+                                        neu.primary,
+                                        t,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
+          ),
+        ),
       ),
     );
   }
