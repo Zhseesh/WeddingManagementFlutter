@@ -133,6 +133,7 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
     }
 
     if (!mounted) return;
+    FocusManager.instance.primaryFocus?.unfocus();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -191,14 +192,14 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
               TextFormField(
                 controller: _partnerOneCtrl,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'Nama Calon Pengantin 1', prefixIcon: Icon(LucideIcons.user)),
+                decoration: const InputDecoration(hintText: 'Nama Calon Pengantin 1', prefixIcon: Icon(LucideIcons.user)),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _partnerTwoCtrl,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'Nama Calon Pengantin 2', prefixIcon: Icon(LucideIcons.user)),
+                decoration: const InputDecoration(hintText: 'Nama Calon Pengantin 2', prefixIcon: Icon(LucideIcons.user)),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
               ),
               const SizedBox(height: 12),
@@ -231,7 +232,7 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
               TextFormField(
                 controller: _locationCtrl,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'Lokasi Pernikahan (Opsional)', prefixIcon: Icon(LucideIcons.mapPin)),
+                decoration: const InputDecoration(hintText: 'Lokasi Pernikahan (Opsional)', prefixIcon: Icon(LucideIcons.mapPin)),
               ),
               const SizedBox(height: 24),
               Text('Anggaran', style: Theme.of(context).textTheme.titleLarge),
@@ -239,7 +240,7 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
               TextFormField(
                 controller: _budgetCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Total Anggaran Awal', prefixText: 'Rp ', prefixIcon: Icon(LucideIcons.wallet)),
+                decoration: const InputDecoration(hintText: 'Total Anggaran Awal', prefixText: 'Rp ', prefixIcon: Icon(LucideIcons.wallet)),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return 'Wajib diisi';
                   if (CurrencyFormatter.parse(v) <= 0) return 'Harus lebih dari Rp0';

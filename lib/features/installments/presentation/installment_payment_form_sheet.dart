@@ -19,6 +19,7 @@ Future<void> showInstallmentPaymentFormSheet(
   required int installmentId,
   required int scheduleId,
 }) {
+  FocusManager.instance.primaryFocus?.unfocus();
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -96,6 +97,7 @@ class _InstallmentPaymentFormSheetState
     if (schedule == null) return;
 
     if (amount > (schedule.amount - paid)) {
+      FocusManager.instance.primaryFocus?.unfocus();
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -210,7 +212,7 @@ class _InstallmentPaymentFormSheetState
                 TextFormField(
                   controller: _amountCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Nominal Pembayaran', prefixText: 'Rp '),
+                  decoration: const InputDecoration(hintText: 'Nominal Pembayaran', prefixText: 'Rp '),
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) return 'Wajib diisi';
                     if (CurrencyFormatter.parse(v) <= 0) return 'Harus > Rp0';
@@ -231,7 +233,7 @@ class _InstallmentPaymentFormSheetState
                   initialValue: _method,
                   borderRadius: BorderRadius.circular(16),
                   dropdownColor: palette.base,
-                  decoration: const InputDecoration(labelText: 'Metode'),
+                  decoration: const InputDecoration(hintText: 'Metode'),
                   items: _methods.map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
                   onChanged: (v) => setState(() => _method = v ?? 'Transfer'),
                 ),
@@ -249,7 +251,7 @@ class _InstallmentPaymentFormSheetState
                     initialValue: _categoryId,
                     borderRadius: BorderRadius.circular(16),
                     dropdownColor: palette.base,
-                    decoration: const InputDecoration(labelText: 'Kategori (opsional)'),
+                    decoration: const InputDecoration(hintText: 'Kategori (opsional)'),
                     items: [
                       const DropdownMenuItem<int?>(value: null, child: Text('Tanpa kategori')),
                       ...cats.map((c) => DropdownMenuItem<int?>(value: c.id, child: Text(c.name))),
@@ -261,7 +263,7 @@ class _InstallmentPaymentFormSheetState
                 TextFormField(
                   controller: _descCtrl,
                   maxLines: 2,
-                  decoration: const InputDecoration(labelText: 'Catatan (opsional)'),
+                  decoration: const InputDecoration(hintText: 'Catatan (opsional)'),
                 ),
               ],
             ),

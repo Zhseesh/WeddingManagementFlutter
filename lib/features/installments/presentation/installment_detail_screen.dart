@@ -22,6 +22,7 @@ class InstallmentDetailScreen extends ConsumerWidget {
   const InstallmentDetailScreen({super.key, required this.installmentId});
 
   Future<void> _cancelInstallment(BuildContext context, WidgetRef ref) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -47,6 +48,7 @@ class InstallmentDetailScreen extends ConsumerWidget {
   }
 
   Future<void> _voidPayment(BuildContext context, WidgetRef ref, InstallmentPaymentRecord p, int scheduleId) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(

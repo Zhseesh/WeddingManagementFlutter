@@ -167,50 +167,77 @@ class _FilterSection extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: DropdownButtonFormField<int?>(
-                  initialValue: filter.categoryId,
-                  isDense: true,
-                  isExpanded: true,
-                  borderRadius: BorderRadius.circular(12),
-                  dropdownColor: neu.base,
-                  decoration: const InputDecoration(
-                    labelText: 'Kategori',
-                    isDense: true,
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  ),
-                  items: [
-                    const DropdownMenuItem(value: null, child: Text('Semua')),
-                    ...catsAsync.maybeWhen(
-                      data: (cats) => cats.map((c) => DropdownMenuItem<int?>(value: c.id, child: Text(c.name))).toList(),
-                      orElse: () => const <DropdownMenuItem<int?>>[],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Kategori',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: neu.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    DropdownButtonFormField<int?>(
+                      initialValue: filter.categoryId,
+                      isDense: true,
+                      isExpanded: true,
+                      borderRadius: BorderRadius.circular(12),
+                      dropdownColor: neu.base,
+                      decoration: const InputDecoration(
+                        isDense: true,
+                        contentPadding:
+                            EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      ),
+                      items: [
+                        const DropdownMenuItem(value: null, child: Text('Semua')),
+                        ...catsAsync.maybeWhen(
+                          data: (cats) => cats.map((c) => DropdownMenuItem<int?>(value: c.id, child: Text(c.name))).toList(),
+                          orElse: () => const <DropdownMenuItem<int?>>[],
+                        ),
+                      ],
+                      onChanged: (v) => ref.read(reportFilterProvider.notifier).state = filter.withCategory(v),
                     ),
                   ],
-                  onChanged: (v) => ref.read(reportFilterProvider.notifier).state = filter.withCategory(v),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: DropdownButtonFormField<String?>(
-                  initialValue: filter.type,
-                  isDense: true,
-                  isExpanded: true,
-                  borderRadius: BorderRadius.circular(12),
-                  dropdownColor: neu.base,
-                  decoration: const InputDecoration(
-                    labelText: 'Tipe',
-                    isDense: true,
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  ),
-                  items: const [
-                    DropdownMenuItem(value: null, child: Text('Semua')),
-                    DropdownMenuItem(value: 'income', child: Text('Masuk')),
-                    DropdownMenuItem(value: 'expense', child: Text('Keluar')),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Tipe',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: neu.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    DropdownButtonFormField<String?>(
+                      initialValue: filter.type,
+                      isDense: true,
+                      isExpanded: true,
+                      borderRadius: BorderRadius.circular(12),
+                      dropdownColor: neu.base,
+                      decoration: const InputDecoration(
+                        isDense: true,
+                        contentPadding:
+                            EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: null, child: Text('Semua')),
+                        DropdownMenuItem(value: 'income', child: Text('Masuk')),
+                        DropdownMenuItem(value: 'expense', child: Text('Keluar')),
+                      ],
+                      onChanged: (v) => ref.read(reportFilterProvider.notifier).state = filter.withType(v),
+                    ),
                   ],
-                  onChanged: (v) => ref.read(reportFilterProvider.notifier).state = filter.withType(v),
                 ),
               ),
             ],

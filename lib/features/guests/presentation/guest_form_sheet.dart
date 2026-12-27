@@ -14,6 +14,7 @@ Future<void> showGuestAddDialog(BuildContext context, WidgetRef ref) async {
   final nameCtrl = TextEditingController();
   final formKey = GlobalKey<FormState>();
 
+  FocusManager.instance.primaryFocus?.unfocus();
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -28,7 +29,7 @@ Future<void> showGuestAddDialog(BuildContext context, WidgetRef ref) async {
               autofocus: true,
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
-                labelText: 'Nama Tamu',
+                hintText: 'Nama Tamu',
                 prefixIcon: Icon(LucideIcons.user),
               ),
               validator: (v) =>
@@ -91,6 +92,7 @@ Future<void> showGuestEditSheet(
   final palette = AppTheme.of(context);
   final nameCtrl = TextEditingController(text: initial.name);
 
+  FocusManager.instance.primaryFocus?.unfocus();
   final action = await showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
@@ -128,7 +130,7 @@ Future<void> showGuestEditSheet(
                 autofocus: true,
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(
-                  labelText: 'Nama Tamu',
+                  hintText: 'Nama Tamu',
                   prefixIcon: Icon(LucideIcons.user),
                 ),
               ),
@@ -165,6 +167,7 @@ Future<void> showGuestEditSheet(
   if (!context.mounted) return;
 
   if (action == 'delete') {
+    FocusManager.instance.primaryFocus?.unfocus();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(

@@ -122,24 +122,14 @@ class _HeroCard extends StatelessWidget {
         ? df.format(data.profile.weddingDate!)
         : 'Tanggal belum diatur';
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        // Gradient aksen lembut: membedakan kartu utama dari kartu ringkasan.
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.lerp(neu.base, neu.primary, neu.isDark ? 0.30 : 0.18)!,
-            Color.lerp(neu.base, neu.primary, neu.isDark ? 0.14 : 0.08)!,
-            neu.base,
-          ],
-        ),
-        boxShadow: neu.extrudedShadows(distance: 5, blur: 12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
-        child: Row(
+    return NeuContainer(
+      style: NeuStyle.extruded,
+      radius: 22,
+      color: neu.base,
+      distance: 5,
+      blur: 12,
+      padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
+      child: Row(
           children: [
             Expanded(
               child: Column(
@@ -209,7 +199,6 @@ class _HeroCard extends StatelessWidget {
               ),
             ),
           ],
-        ),
       ),
     );
   }

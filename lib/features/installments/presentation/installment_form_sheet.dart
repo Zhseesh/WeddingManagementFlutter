@@ -18,6 +18,7 @@ Future<void> showInstallmentFormSheet(
   BuildContext context, {
   InstallmentDetail? initial,
 }) {
+  FocusManager.instance.primaryFocus?.unfocus();
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -199,14 +200,14 @@ class _InstallmentFormSheetState extends ConsumerState<_InstallmentFormSheet> {
           children: [
             TextFormField(
               controller: _nameCtrl,
-              decoration: const InputDecoration(labelText: 'Nama Tagihan'),
+              decoration: const InputDecoration(hintText: 'Nama Tagihan'),
               validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _totalCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Total Tagihan', prefixText: 'Rp '),
+              decoration: const InputDecoration(hintText: 'Total Tagihan', prefixText: 'Rp '),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return 'Wajib diisi';
                 if (CurrencyFormatter.parse(v) <= 0) return 'Harus > Rp0';
@@ -347,7 +348,7 @@ class _ScheduleCard extends StatelessWidget {
               controller: draft.amountCtrl,
               keyboardType: TextInputType.number,
               onChanged: (_) => onAmountChanged(),
-              decoration: const InputDecoration(labelText: 'Nominal', prefixText: 'Rp ', isDense: true),
+              decoration: const InputDecoration(hintText: 'Nominal', prefixText: 'Rp ', isDense: true),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return 'Wajib diisi';
                 if (CurrencyFormatter.parse(v) <= 0) return 'Harus > Rp0';

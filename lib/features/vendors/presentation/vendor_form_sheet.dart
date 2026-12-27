@@ -10,6 +10,7 @@ import 'package:weddingmanagementf/features/vendors/presentation/providers/vendo
 import 'package:weddingmanagementf/features/wedding_profile/presentation/providers/wedding_profile_providers.dart';
 
 Future<void> showVendorFormSheet(BuildContext context, {VendorModel? initial}) {
+  FocusManager.instance.primaryFocus?.unfocus();
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -139,7 +140,7 @@ class _VendorFormSheetState extends ConsumerState<_VendorFormSheet> {
             TextFormField(
               controller: _nameCtrl,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Nama Vendor'),
+              decoration: const InputDecoration(hintText: 'Nama Vendor'),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
             ),
@@ -148,7 +149,7 @@ class _VendorFormSheetState extends ConsumerState<_VendorFormSheet> {
               controller: _priceCtrl,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                labelText: 'Harga Kesepakatan',
+                hintText: 'Harga Kesepakatan',
                 prefixText: 'Rp ',
               ),
               validator: (v) {
@@ -161,28 +162,28 @@ class _VendorFormSheetState extends ConsumerState<_VendorFormSheet> {
             TextFormField(
               controller: _contactCtrl,
               decoration:
-                  const InputDecoration(labelText: 'Nama Kontak (opsional)'),
+                  const InputDecoration(hintText: 'Nama Kontak (opsional)'),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _phoneCtrl,
               keyboardType: TextInputType.phone,
               decoration:
-                  const InputDecoration(labelText: 'Telepon (opsional)'),
+                  const InputDecoration(hintText: 'Telepon (opsional)'),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _addressCtrl,
               maxLines: 2,
               decoration:
-                  const InputDecoration(labelText: 'Alamat (opsional)'),
+                  const InputDecoration(hintText: 'Alamat (opsional)'),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<VendorStatus>(
               initialValue: _status,
               borderRadius: BorderRadius.circular(16),
               dropdownColor: AppTheme.of(context).surface,
-              decoration: const InputDecoration(labelText: 'Status'),
+              decoration: const InputDecoration(hintText: 'Status'),
               items: VendorStatus.values
                   .map((s) => DropdownMenuItem(value: s, child: Text(s.label)))
                   .toList(),
@@ -195,7 +196,7 @@ class _VendorFormSheetState extends ConsumerState<_VendorFormSheet> {
               controller: _notesCtrl,
               maxLines: 2,
               decoration:
-                  const InputDecoration(labelText: 'Catatan (opsional)'),
+                  const InputDecoration(hintText: 'Catatan (opsional)'),
             ),
           ],
         ),

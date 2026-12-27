@@ -49,7 +49,7 @@ class ChecklistTab extends ConsumerWidget {
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 100),
             children: [
               NeuContainer(
                 padding: const EdgeInsets.all(14),

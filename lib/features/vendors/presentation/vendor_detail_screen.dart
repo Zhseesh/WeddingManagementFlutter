@@ -22,6 +22,7 @@ class VendorDetailScreen extends ConsumerWidget {
   const VendorDetailScreen({super.key, required this.vendorId});
 
   Future<void> _void(BuildContext context, WidgetRef ref, PaymentRecord p) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(

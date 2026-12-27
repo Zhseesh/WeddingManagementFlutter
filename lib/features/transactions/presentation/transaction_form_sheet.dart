@@ -13,6 +13,7 @@ import 'package:weddingmanagementf/features/transactions/presentation/providers/
 import 'package:weddingmanagementf/features/wedding_profile/presentation/providers/wedding_profile_providers.dart';
 
 Future<void> showTransactionFormSheet(BuildContext context) {
+  FocusManager.instance.primaryFocus?.unfocus();
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -143,7 +144,7 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
               controller: _amountCtrl,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                labelText: 'Nominal',
+                hintText: 'Nominal',
                 prefixText: 'Rp ',
               ),
               validator: (v) {
@@ -175,7 +176,7 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
                 initialValue: _categoryId,
                 borderRadius: BorderRadius.circular(16),
                 dropdownColor: palette.base,
-                decoration: const InputDecoration(labelText: 'Kategori (opsional)'),
+                decoration: const InputDecoration(hintText: 'Kategori (opsional)'),
                 items: [
                   const DropdownMenuItem<int?>(
                     value: null,
@@ -195,14 +196,14 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
             TextFormField(
               controller: _sourceCtrl,
               decoration: const InputDecoration(
-                  labelText: 'Sumber / Penerima (opsional)'),
+                  hintText: 'Sumber / Penerima (opsional)'),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _paymentMethod,
               borderRadius: BorderRadius.circular(16),
               dropdownColor: palette.base,
-              decoration: const InputDecoration(labelText: 'Metode'),
+              decoration: const InputDecoration(hintText: 'Metode'),
               items: _methods
                   .map((m) => DropdownMenuItem(value: m, child: Text(m)))
                   .toList(),
@@ -213,7 +214,7 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
               controller: _descCtrl,
               maxLines: 2,
               decoration: const InputDecoration(
-                  labelText: 'Deskripsi (opsional)'),
+                  hintText: 'Deskripsi (opsional)'),
             ),
           ],
         ),

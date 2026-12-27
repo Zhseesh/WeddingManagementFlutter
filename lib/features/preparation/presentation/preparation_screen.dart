@@ -122,9 +122,9 @@ class _PreparationScreenState extends ConsumerState<PreparationScreen>
           ],
         ),
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(60),
+          preferredSize: const Size.fromHeight(66),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: AnimatedBuilder(

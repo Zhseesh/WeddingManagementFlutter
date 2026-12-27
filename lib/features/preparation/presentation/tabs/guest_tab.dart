@@ -72,7 +72,7 @@ class _GuestTabState extends ConsumerState<GuestTab> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 4),
           child: TextField(
             controller: _searchCtrl,
             onChanged: (v) => ref.read(guestSearchQueryProvider.notifier).state = v,
@@ -111,7 +111,7 @@ class _GuestTabState extends ConsumerState<GuestTab> {
                 },
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 100),
                   children: [
                     NeuContainer(
                       padding: const EdgeInsets.all(14),

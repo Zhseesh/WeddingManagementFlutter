@@ -13,6 +13,7 @@ Future<void> showChecklistFormSheet(
   BuildContext context, {
   ChecklistModel? initial,
 }) {
+  FocusManager.instance.primaryFocus?.unfocus();
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -125,6 +126,7 @@ class _ChecklistFormSheetState extends ConsumerState<_ChecklistFormSheet> {
   }
 
   Future<void> _delete() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -164,7 +166,7 @@ class _ChecklistFormSheetState extends ConsumerState<_ChecklistFormSheet> {
             TextFormField(
               controller: _titleCtrl,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Judul'),
+              decoration: const InputDecoration(hintText: 'Judul'),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
             ),
@@ -172,14 +174,14 @@ class _ChecklistFormSheetState extends ConsumerState<_ChecklistFormSheet> {
             TextFormField(
               controller: _categoryCtrl,
               decoration:
-                  const InputDecoration(labelText: 'Kategori (opsional)'),
+                  const InputDecoration(hintText: 'Kategori (opsional)'),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _descCtrl,
               maxLines: 2,
               decoration:
-                  const InputDecoration(labelText: 'Deskripsi (opsional)'),
+                  const InputDecoration(hintText: 'Deskripsi (opsional)'),
             ),
             const SizedBox(height: 14),
             const Text('Prioritas',

@@ -17,6 +17,7 @@ Future<void> showPaymentFormSheet(
   BuildContext context,
   VendorWithPayment summary,
 ) {
+  FocusManager.instance.primaryFocus?.unfocus();
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -141,7 +142,7 @@ class _PaymentFormSheetState extends ConsumerState<_PaymentFormSheet> {
             TextFormField(
               controller: _amountCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Nominal Pembayaran', prefixText: 'Rp '),
+              decoration: const InputDecoration(hintText: 'Nominal Pembayaran', prefixText: 'Rp '),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return 'Wajib diisi';
                 if (CurrencyFormatter.parse(v) <= 0) return 'Harus > Rp0';
@@ -162,7 +163,7 @@ class _PaymentFormSheetState extends ConsumerState<_PaymentFormSheet> {
               initialValue: _method,
               borderRadius: BorderRadius.circular(16),
               dropdownColor: palette.base,
-              decoration: const InputDecoration(labelText: 'Metode'),
+              decoration: const InputDecoration(hintText: 'Metode'),
               items: _methods.map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
               onChanged: (v) => setState(() => _method = v ?? 'Transfer'),
             ),
@@ -180,7 +181,7 @@ class _PaymentFormSheetState extends ConsumerState<_PaymentFormSheet> {
                 initialValue: _categoryId,
                 borderRadius: BorderRadius.circular(16),
                 dropdownColor: palette.base,
-                decoration: const InputDecoration(labelText: 'Kategori Anggaran (opsional)'),
+                decoration: const InputDecoration(hintText: 'Kategori Anggaran (opsional)'),
                 items: [
                   const DropdownMenuItem<int?>(value: null, child: Text('Tanpa kategori')),
                   ...cats.map((c) => DropdownMenuItem<int?>(value: c.id, child: Text(c.name))),
@@ -192,7 +193,7 @@ class _PaymentFormSheetState extends ConsumerState<_PaymentFormSheet> {
             TextFormField(
               controller: _descCtrl,
               maxLines: 2,
-              decoration: const InputDecoration(labelText: 'Catatan (opsional)'),
+              decoration: const InputDecoration(hintText: 'Catatan (opsional)'),
             ),
           ],
         ),

@@ -19,6 +19,7 @@ class BudgetScreen extends ConsumerWidget {
     final allocCtrl = TextEditingController();
     final formKey = GlobalKey<FormState>();
 
+    FocusManager.instance.primaryFocus?.unfocus();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -30,14 +31,14 @@ class BudgetScreen extends ConsumerWidget {
             children: [
               TextFormField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Nama'),
+                decoration: const InputDecoration(hintText: 'Nama'),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib' : null,
               ),
               const SizedBox(height: 8),
               TextFormField(
                 controller: allocCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Alokasi', prefixText: 'Rp '),
+                decoration: const InputDecoration(hintText: 'Alokasi', prefixText: 'Rp '),
               ),
             ],
           ),
@@ -76,6 +77,7 @@ class BudgetScreen extends ConsumerWidget {
     final neu = AppTheme.of(context);
     final ctrl = TextEditingController(text: CurrencyFormatter.format(cat.allocatedAmount).replaceAll('Rp ', ''));
 
+    FocusManager.instance.primaryFocus?.unfocus();
     final action = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -107,7 +109,7 @@ class BudgetScreen extends ConsumerWidget {
                   controller: ctrl,
                   keyboardType: TextInputType.number,
                   autofocus: true,
-                  decoration: const InputDecoration(labelText: 'Alokasi', prefixText: 'Rp '),
+                  decoration: const InputDecoration(hintText: 'Alokasi', prefixText: 'Rp '),
                 ),
                 const SizedBox(height: 24),
                 Row(
@@ -144,6 +146,7 @@ class BudgetScreen extends ConsumerWidget {
     if (!context.mounted) return;
 
     if (action == 'delete') {
+      FocusManager.instance.primaryFocus?.unfocus();
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -179,6 +182,7 @@ class BudgetScreen extends ConsumerWidget {
     final ctrl = TextEditingController(
       text: CurrencyFormatter.format(budget.totalAmount).replaceAll('Rp ', ''),
     );
+    FocusManager.instance.primaryFocus?.unfocus();
     final action = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -211,7 +215,7 @@ class BudgetScreen extends ConsumerWidget {
                   keyboardType: TextInputType.number,
                   autofocus: true,
                   decoration: const InputDecoration(
-                      labelText: 'Total Anggaran', prefixText: 'Rp '),
+                      hintText: 'Total Anggaran', prefixText: 'Rp '),
                 ),
                 const SizedBox(height: 24),
                 NeuButton(

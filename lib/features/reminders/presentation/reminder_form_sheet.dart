@@ -13,6 +13,7 @@ Future<void> showReminderFormSheet(
   BuildContext context, {
   ReminderModel? initial,
 }) {
+  FocusManager.instance.primaryFocus?.unfocus();
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -135,6 +136,7 @@ class _ReminderFormSheetState extends ConsumerState<_ReminderFormSheet> {
   }
 
   Future<void> _delete() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -173,7 +175,7 @@ class _ReminderFormSheetState extends ConsumerState<_ReminderFormSheet> {
             TextFormField(
               controller: _titleCtrl,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Judul Pengingat'),
+              decoration: const InputDecoration(hintText: 'Judul Pengingat'),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
             ),
@@ -182,7 +184,7 @@ class _ReminderFormSheetState extends ConsumerState<_ReminderFormSheet> {
               controller: _descCtrl,
               maxLines: 2,
               decoration:
-                  const InputDecoration(labelText: 'Deskripsi (opsional)'),
+                  const InputDecoration(hintText: 'Deskripsi (opsional)'),
             ),
             const SizedBox(height: 12),
             ListTile(

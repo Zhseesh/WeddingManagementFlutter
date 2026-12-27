@@ -123,6 +123,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
 
     if (!context.mounted) return;
+    FocusManager.instance.primaryFocus?.unfocus();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(

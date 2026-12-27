@@ -137,7 +137,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 controller: _partnerOneCtrl,
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(
-                  labelText: 'Nama Calon 1',
+                  hintText: 'Nama Calon 1',
                   prefixIcon: Icon(LucideIcons.user),
                 ),
                 validator: (v) =>
@@ -148,7 +148,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 controller: _partnerTwoCtrl,
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(
-                  labelText: 'Nama Calon 2',
+                  hintText: 'Nama Calon 2',
                   prefixIcon: Icon(LucideIcons.user),
                 ),
                 validator: (v) =>
@@ -185,7 +185,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 controller: _locationCtrl,
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(
-                  labelText: 'Lokasi Pernikahan (opsional)',
+                  hintText: 'Lokasi Pernikahan (opsional)',
                   prefixIcon: Icon(LucideIcons.mapPin),
                 ),
               ),
@@ -194,7 +194,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 controller: _notesCtrl,
                 maxLines: 3,
                 decoration: const InputDecoration(
-                  labelText: 'Catatan (opsional)',
+                  hintText: 'Catatan (opsional)',
                   prefixIcon: Icon(LucideIcons.notebookPen),
                   alignLabelWithHint: true,
                 ),

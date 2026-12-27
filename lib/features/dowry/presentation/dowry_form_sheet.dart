@@ -9,6 +9,7 @@ import 'package:weddingmanagementf/features/preparation/presentation/sheets/form
 import 'package:weddingmanagementf/features/wedding_profile/presentation/providers/wedding_profile_providers.dart';
 
 Future<void> showDowryFormSheet(BuildContext context, {DowryModel? initial}) {
+  FocusManager.instance.primaryFocus?.unfocus();
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -123,6 +124,7 @@ class _DowryFormSheetState extends ConsumerState<_DowryFormSheet> {
   }
 
   Future<void> _delete() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -161,7 +163,7 @@ class _DowryFormSheetState extends ConsumerState<_DowryFormSheet> {
             TextFormField(
               controller: _nameCtrl,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Nama Item'),
+              decoration: const InputDecoration(hintText: 'Nama Item'),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
             ),
@@ -169,13 +171,13 @@ class _DowryFormSheetState extends ConsumerState<_DowryFormSheet> {
             TextFormField(
               controller: _categoryCtrl,
               decoration:
-                  const InputDecoration(labelText: 'Kategori (opsional)'),
+                  const InputDecoration(hintText: 'Kategori (opsional)'),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _qtyCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Jumlah'),
+              decoration: const InputDecoration(hintText: 'Jumlah'),
               validator: (v) {
                 final n = int.tryParse(v?.trim() ?? '');
                 if (n == null || n <= 0) return 'Harus > 0';
@@ -187,7 +189,7 @@ class _DowryFormSheetState extends ConsumerState<_DowryFormSheet> {
               controller: _estCtrl,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                labelText: 'Harga Estimasi (opsional)',
+                hintText: 'Harga Estimasi (opsional)',
                 prefixText: 'Rp ',
               ),
             ),
@@ -196,7 +198,7 @@ class _DowryFormSheetState extends ConsumerState<_DowryFormSheet> {
               controller: _actualCtrl,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                labelText: 'Harga Aktual (opsional)',
+                hintText: 'Harga Aktual (opsional)',
                 prefixText: 'Rp ',
               ),
             ),
@@ -205,7 +207,7 @@ class _DowryFormSheetState extends ConsumerState<_DowryFormSheet> {
               initialValue: _status,
               borderRadius: BorderRadius.circular(16),
               dropdownColor: AppTheme.of(context).surface,
-              decoration: const InputDecoration(labelText: 'Status'),
+              decoration: const InputDecoration(hintText: 'Status'),
               items: DowryStatus.values
                   .map((s) => DropdownMenuItem(value: s, child: Text(s.label)))
                   .toList(),
@@ -218,7 +220,7 @@ class _DowryFormSheetState extends ConsumerState<_DowryFormSheet> {
               controller: _notesCtrl,
               maxLines: 2,
               decoration:
-                  const InputDecoration(labelText: 'Catatan (opsional)'),
+                  const InputDecoration(hintText: 'Catatan (opsional)'),
             ),
           ],
         ),

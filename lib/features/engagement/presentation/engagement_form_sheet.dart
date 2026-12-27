@@ -14,6 +14,7 @@ Future<void> showEngagementFormSheet(
   BuildContext context, {
   EngagementModel? initial,
 }) {
+  FocusManager.instance.primaryFocus?.unfocus();
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -144,6 +145,7 @@ class _EngagementFormSheetState extends ConsumerState<_EngagementFormSheet> {
   }
 
   Future<void> _delete() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -183,7 +185,7 @@ class _EngagementFormSheetState extends ConsumerState<_EngagementFormSheet> {
             TextFormField(
               controller: _nameCtrl,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Nama Item'),
+              decoration: const InputDecoration(hintText: 'Nama Item'),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
             ),
@@ -191,13 +193,13 @@ class _EngagementFormSheetState extends ConsumerState<_EngagementFormSheet> {
             TextFormField(
               controller: _categoryCtrl,
               decoration:
-                  const InputDecoration(labelText: 'Kategori (opsional)'),
+                  const InputDecoration(hintText: 'Kategori (opsional)'),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _qtyCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Jumlah'),
+              decoration: const InputDecoration(hintText: 'Jumlah'),
               validator: (v) {
                 final n = int.tryParse(v?.trim() ?? '');
                 if (n == null || n <= 0) return 'Harus > 0';
@@ -209,7 +211,7 @@ class _EngagementFormSheetState extends ConsumerState<_EngagementFormSheet> {
               controller: _estCtrl,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                labelText: 'Harga Estimasi (opsional)',
+                hintText: 'Harga Estimasi (opsional)',
                 prefixText: 'Rp ',
               ),
             ),
@@ -218,7 +220,7 @@ class _EngagementFormSheetState extends ConsumerState<_EngagementFormSheet> {
               controller: _actualCtrl,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                labelText: 'Harga Aktual (opsional)',
+                hintText: 'Harga Aktual (opsional)',
                 prefixText: 'Rp ',
               ),
             ),
@@ -227,7 +229,7 @@ class _EngagementFormSheetState extends ConsumerState<_EngagementFormSheet> {
               initialValue: _status,
               borderRadius: BorderRadius.circular(16),
               dropdownColor: palette.surface,
-              decoration: const InputDecoration(labelText: 'Status'),
+              decoration: const InputDecoration(hintText: 'Status'),
               items: EngagementStatus.values
                   .map((s) =>
                       DropdownMenuItem(value: s, child: Text(s.label)))
@@ -257,7 +259,7 @@ class _EngagementFormSheetState extends ConsumerState<_EngagementFormSheet> {
               controller: _notesCtrl,
               maxLines: 2,
               decoration:
-                  const InputDecoration(labelText: 'Catatan (opsional)'),
+                  const InputDecoration(hintText: 'Catatan (opsional)'),
             ),
           ],
         ),

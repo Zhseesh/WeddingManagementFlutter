@@ -23,6 +23,7 @@ class TransactionDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     TransactionModel tx,
   ) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(

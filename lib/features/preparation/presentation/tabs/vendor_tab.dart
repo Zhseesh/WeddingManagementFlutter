@@ -34,7 +34,7 @@ class _VendorTabState extends ConsumerState<VendorTab> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 4),
           child: TextField(
             controller: _searchCtrl,
             onChanged: (v) =>
@@ -132,7 +132,7 @@ class _VendorTabState extends ConsumerState<VendorTab> {
                 },
                 child: ListView.separated(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 100),
                   itemCount: filtered.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (_, i) {
