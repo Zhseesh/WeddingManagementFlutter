@@ -36,7 +36,7 @@ class EngagementTab extends ConsumerWidget {
           },
           child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 100),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
             itemCount: items.length,
             separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (_, i) {
