@@ -53,10 +53,10 @@ class _VendorTabState extends ConsumerState<VendorTab> {
               _chip(context, 'Semua', filter == null, () {
                 ref.read(vendorStatusFilterProvider.notifier).state = null;
               }),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               ...VendorStatus.values.map(
                 (s) => Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.only(right: 6),
                   child: _chip(context, s.label, filter == s, () {
                     ref.read(vendorStatusFilterProvider.notifier).state = s;
                   }),
@@ -89,12 +89,38 @@ class _VendorTabState extends ConsumerState<VendorTab> {
                 return Center(
                   child: Padding(
                     padding: const EdgeInsets.all(32),
-                    child: Text(
-                      items.isEmpty
-                          ? 'Belum ada vendor.\nTekan + untuk menambah.'
-                          : 'Tidak ada vendor yang cocok.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 12, color: palette.muted),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        NeuContainer(
+                          style: NeuStyle.inset,
+                          radius: 28,
+                          width: 56,
+                          height: 56,
+                          child: Icon(LucideIcons.store,
+                              size: 26, color: palette.muted),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          items.isEmpty
+                              ? 'Belum ada vendor'
+                              : 'Tidak ada vendor yang cocok',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: palette.ink),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          items.isEmpty
+                              ? 'Tekan + Vendor untuk menambah.'
+                              : 'Coba ubah filter atau kata kunci.',
+                          textAlign: TextAlign.center,
+                          style:
+                              TextStyle(fontSize: 11, color: palette.muted),
+                        ),
+                      ],
                     ),
                   ),
                 );
@@ -177,9 +203,9 @@ class _VendorTabState extends ConsumerState<VendorTab> {
       style: selected ? NeuStyle.inset : NeuStyle.extruded,
       radius: 12,
       color: selected ? palette.softPrimary : palette.base,
-      distance: selected ? 3 : 4,
-      blur: selected ? 6 : 8,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      distance: selected ? 2 : 3,
+      blur: selected ? 4 : 6,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       onTap: onTap,
       child: Text(
         label,

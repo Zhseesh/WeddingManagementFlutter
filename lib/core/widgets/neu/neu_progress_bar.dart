@@ -20,11 +20,15 @@ class NeuProgressBar extends StatelessWidget {
     final neu = AppTheme.of(context);
     final v = value.isNaN ? 0.0 : value.clamp(0.0, 1.0);
     final fill = color ?? neu.primary;
+    final track = neu.isDark
+        ? const Color(0xFF151724)
+        : const Color(0xFFD5DAE8);
     return NeuContainer(
       style: NeuStyle.inset,
       radius: height,
+      color: track,
       distance: 3,
-      blur: 5,
+      blur: 6,
       height: height,
       child: Align(
         alignment: Alignment.centerLeft,

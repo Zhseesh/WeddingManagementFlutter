@@ -161,7 +161,7 @@ class _FilterSection extends ConsumerWidget {
                 _periodChip(context, 'Tahun Ini', _sameAs(filter.period, ReportPeriod.thisYear()),
                     () => ref.read(reportFilterProvider.notifier).state = filter.withPeriod(ReportPeriod.thisYear())),
                 const SizedBox(width: 8),
-                _periodChip(context, isCustom ? '${df.format(filter.period.start)} - ${df.format(filter.period.end)}' : 'Custom', isCustom, onPickCustom),
+                _periodChip(context, isCustom ? '${df.format(filter.period.start)} - ${df.format(filter.period.end)}' : 'Kustom', isCustom, onPickCustom),
               ],
             ),
           ),
@@ -169,66 +169,48 @@ class _FilterSection extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: NeuContainer(
-                  style: NeuStyle.inset,
-                  radius: 12,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  distance: 3,
-                  blur: 6,
-                  child: DropdownButtonFormField<int?>(
-                    initialValue: filter.categoryId,
+                child: DropdownButtonFormField<int?>(
+                  initialValue: filter.categoryId,
+                  isDense: true,
+                  isExpanded: true,
+                  borderRadius: BorderRadius.circular(12),
+                  dropdownColor: neu.base,
+                  decoration: const InputDecoration(
+                    labelText: 'Kategori',
                     isDense: true,
-                    borderRadius: BorderRadius.circular(12),
-                    dropdownColor: neu.base,
-                    decoration: const InputDecoration(
-                      labelText: 'Kategori',
-                      isDense: true,
-                      filled: false,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                    ),
-                    items: [
-                      const DropdownMenuItem(value: null, child: Text('Semua')),
-                      ...catsAsync.maybeWhen(
-                        data: (cats) => cats.map((c) => DropdownMenuItem<int?>(value: c.id, child: Text(c.name))).toList(),
-                        orElse: () => const <DropdownMenuItem<int?>>[],
-                      ),
-                    ],
-                    onChanged: (v) => ref.read(reportFilterProvider.notifier).state = filter.withCategory(v),
+                    contentPadding:
+                        EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   ),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('Semua')),
+                    ...catsAsync.maybeWhen(
+                      data: (cats) => cats.map((c) => DropdownMenuItem<int?>(value: c.id, child: Text(c.name))).toList(),
+                      orElse: () => const <DropdownMenuItem<int?>>[],
+                    ),
+                  ],
+                  onChanged: (v) => ref.read(reportFilterProvider.notifier).state = filter.withCategory(v),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: NeuContainer(
-                  style: NeuStyle.inset,
-                  radius: 12,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  distance: 3,
-                  blur: 6,
-                  child: DropdownButtonFormField<String?>(
-                    initialValue: filter.type,
+                child: DropdownButtonFormField<String?>(
+                  initialValue: filter.type,
+                  isDense: true,
+                  isExpanded: true,
+                  borderRadius: BorderRadius.circular(12),
+                  dropdownColor: neu.base,
+                  decoration: const InputDecoration(
+                    labelText: 'Tipe',
                     isDense: true,
-                    borderRadius: BorderRadius.circular(12),
-                    dropdownColor: neu.base,
-                    decoration: const InputDecoration(
-                      labelText: 'Tipe',
-                      isDense: true,
-                      filled: false,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                    ),
-                    items: const [
-                      DropdownMenuItem(value: null, child: Text('Semua')),
-                      DropdownMenuItem(value: 'income', child: Text('Masuk')),
-                      DropdownMenuItem(value: 'expense', child: Text('Keluar')),
-                    ],
-                    onChanged: (v) => ref.read(reportFilterProvider.notifier).state = filter.withType(v),
+                    contentPadding:
+                        EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   ),
+                  items: const [
+                    DropdownMenuItem(value: null, child: Text('Semua')),
+                    DropdownMenuItem(value: 'income', child: Text('Masuk')),
+                    DropdownMenuItem(value: 'expense', child: Text('Keluar')),
+                  ],
+                  onChanged: (v) => ref.read(reportFilterProvider.notifier).state = filter.withType(v),
                 ),
               ),
             ],
@@ -286,6 +268,10 @@ class _ReportContent extends StatelessWidget {
         _DonutCard(data: data),
         const SizedBox(height: 20),
         _ExportCard(onExportPdf: onExportPdf, onExportCsv: onExportCsv),
+        if (data.transactions.isEmpty) ...[
+          const SizedBox(height: 20),
+          const _EmptyReportCard(),
+        ],
         const SizedBox(height: 20),
         _TransactionDetails(data: data),
       ],
@@ -305,10 +291,19 @@ class _StatsGrid extends StatelessWidget {
           color: AppTheme.success, bg: neu.softSuccess),
       _StatItem(label: 'Pengeluaran', value: CurrencyFormatter.format(data.totalExpense), icon: LucideIcons.arrowUp,
           color: AppTheme.error, bg: neu.softError),
-      _StatItem(label: 'Transaksi', value: '${data.transactions.length}', icon: LucideIcons.receipt,
-          color: neu.primary, bg: neu.softPrimary),
-      _StatItem(label: 'Vendor Aktif', value: '${data.vendors.length}', icon: LucideIcons.store,
-          color: AppTheme.tertiary, bg: neu.isDark ? const Color(0xFF1B2A44) : const Color(0xFFDCE7FA)),
+      _StatItem(
+          label: 'Transaksi',
+          value: NumberFormat.decimalPattern('id_ID')
+              .format(data.transactions.length),
+          icon: LucideIcons.receipt,
+          color: neu.primary,
+          bg: neu.softPrimary),
+      _StatItem(
+          label: 'Vendor Aktif',
+          value: NumberFormat.decimalPattern('id_ID').format(data.vendors.length),
+          icon: LucideIcons.store,
+          color: AppTheme.tertiary,
+          bg: neu.isDark ? const Color(0xFF1B2A44) : const Color(0xFFDCE7FA)),
     ];
 
     return LayoutBuilder(
@@ -502,7 +497,7 @@ class _DonutCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            '${pct.toStringAsFixed(1)}%',
+                            '${pct.toStringAsFixed(1).replaceAll('.', ',')}%',
                             style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: neu.ink),
                           ),
                         ],
@@ -535,9 +530,9 @@ class _ExportCard extends StatelessWidget {
         children: [
           Text('Ekspor Laporan', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: neu.ink)),
           const SizedBox(height: 12),
-          _row(icon: LucideIcons.fileText, title: 'Laporan PDF', subtitle: 'Ringkasan untuk dicetak', onTap: onExportPdf, neu: neu),
+          _row(icon: LucideIcons.fileText, title: 'Laporan PDF', subtitle: 'Ringkasan untuk dicetak', buttonLabel: 'Ekspor PDF', onTap: onExportPdf, neu: neu),
           const NeuDivider(height: 20),
-          _row(icon: LucideIcons.table, title: 'Data Transaksi CSV', subtitle: 'Untuk spreadsheet', onTap: onExportCsv, neu: neu),
+          _row(icon: LucideIcons.table, title: 'Data Transaksi CSV', subtitle: 'Untuk spreadsheet', buttonLabel: 'Ekspor CSV', onTap: onExportCsv, neu: neu),
         ],
       ),
     );
@@ -547,6 +542,7 @@ class _ExportCard extends StatelessWidget {
     required IconData icon,
     required String title,
     required String subtitle,
+    required String buttonLabel,
     required VoidCallback onTap,
     required NeuPalette neu,
   }) {
@@ -573,13 +569,49 @@ class _ExportCard extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         NeuButton(
-          label: 'Ekspor',
+          label: buttonLabel,
           variant: NeuButtonVariant.soft,
           minHeight: 44,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           onPressed: onTap,
         ),
       ],
+    );
+  }
+}
+
+class _EmptyReportCard extends StatelessWidget {
+  const _EmptyReportCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final neu = AppTheme.of(context);
+    return NeuContainer(
+      radius: 18,
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          NeuContainer(
+            style: NeuStyle.inset,
+            radius: 26,
+            width: 52,
+            height: 52,
+            child: Icon(LucideIcons.receipt, size: 24, color: neu.muted),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Belum ada transaksi pada periode ini',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: neu.ink),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Transaksi baru akan muncul di ringkasan dan grafik.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 11, color: neu.muted),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -603,7 +635,10 @@ class _TransactionDetails extends StatelessWidget {
             children: [
               Text('Rincian Transaksi', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: neu.ink)),
               const Spacer(),
-              Text('${data.transactions.length} item', style: TextStyle(fontSize: 11, color: neu.muted)),
+              Text(
+                '${NumberFormat.decimalPattern('id_ID').format(data.transactions.length)} item',
+                style: TextStyle(fontSize: 11, color: neu.muted),
+              ),
             ],
           ),
           const SizedBox(height: 8),

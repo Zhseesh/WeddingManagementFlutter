@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -71,8 +72,8 @@ class NeuPalette extends ThemeExtension<NeuPalette> {
         ink: const Color(0xFFEAEAF2),
         muted: const Color(0xFFA8ACC0),
         line: const Color(0xFF2B2E42),
-        grooveLine: const Color(0xFF151624),
-        grooveHighlight: const Color(0xFF2B2E42),
+        grooveLine: const Color(0xFF11131D),
+        grooveHighlight: const Color(0xFF343850),
         primary: primary,
         onPrimary: _onColor(primary),
         softPrimary: Color.lerp(tintedBase, accent, 0.22)!,
@@ -95,8 +96,8 @@ class NeuPalette extends ThemeExtension<NeuPalette> {
       ink: const Color(0xFF17183D),
       muted: const Color(0xFF5F627C),
       line: const Color(0xFFD7DAE8),
-      grooveLine: const Color(0xFFD7DAE8),
-      grooveHighlight: const Color(0xFFFFFFFF),
+      grooveLine: const Color(0xFFC7CBDB),
+      grooveHighlight: const Color(0xFFF8F9FD),
       primary: primary,
       onPrimary: _onColor(primary),
       softPrimary: Color.lerp(tintedBase, accent, 0.14)!,
@@ -324,7 +325,7 @@ class AppTheme {
 
     final fieldBorder = OutlineInputBorder(
       borderRadius: radius12,
-      borderSide: BorderSide.none,
+      borderSide: BorderSide(color: p.line, width: 1),
     );
 
     return ThemeData(
@@ -375,6 +376,16 @@ class AppTheme {
           fontWeight: FontWeight.w700,
         ),
         iconTheme: IconThemeData(color: p.ink),
+        systemOverlayStyle: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness:
+              isDark ? Brightness.light : Brightness.dark,
+          statusBarBrightness: brightness,
+          systemNavigationBarColor: p.base,
+          systemNavigationBarDividerColor: p.base,
+          systemNavigationBarIconBrightness:
+              isDark ? Brightness.light : Brightness.dark,
+        ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -470,11 +481,14 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        // Bidang cekung: fill = base, tanpa border keras.
-        fillColor: p.base,
+        // Bidang isian sedikit lebih gelap dari base agar batas field terbaca.
+        fillColor: p.softBg,
         hintStyle: TextStyle(color: p.muted),
         labelStyle: TextStyle(color: p.muted),
-        floatingLabelStyle: TextStyle(color: p.primary),
+        floatingLabelStyle: TextStyle(
+          color: p.muted,
+          fontWeight: FontWeight.w600,
+        ),
         prefixIconColor: p.muted,
         suffixIconColor: p.muted,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),

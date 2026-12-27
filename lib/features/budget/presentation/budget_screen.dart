@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_progress_bar.dart';
 import 'package:weddingmanagementf/features/budget/data/budget_model.dart';
@@ -299,16 +300,40 @@ class BudgetScreen extends ConsumerWidget {
                               ],
                             ),
                           ),
-                          IconButton(
-                            icon: const Icon(LucideIcons.pencil, size: 18),
+                          NeuIconButton(
+                            icon: LucideIcons.pencil,
                             color: neu.primary,
                             tooltip: 'Ubah total anggaran',
+                            size: 40,
+                            iconSize: 18,
                             onPressed: () => _editTotal(context, ref, b),
                           ),
                         ],
                       ),
                     ),
                   ),
+            orElse: () => const SizedBox.shrink(),
+          ),
+          budgetAsync.maybeWhen(
+            data: (b) => b != null &&
+                    (spendingAsync.asData?.value ?? const [])
+                        .every((c) => c.category.allocatedAmount == 0)
+                ? Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        Icon(LucideIcons.info, size: 14, color: neu.muted),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Alokasikan anggaran ke kategori agar sisa dan progres terhitung.',
+                            style: TextStyle(fontSize: 11, color: neu.muted),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : const SizedBox.shrink(),
             orElse: () => const SizedBox.shrink(),
           ),
           Row(

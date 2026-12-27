@@ -56,6 +56,12 @@ class NeuContainer extends StatelessWidget {
           decoration: BoxDecoration(
             color: bg,
             borderRadius: r,
+            border: neu.isDark
+                ? Border.all(
+                    color: neu.lightShadow.withValues(alpha: 0.35),
+                    width: 1,
+                  )
+                : null,
             boxShadow: neu.extrudedShadows(
               distance: distance,
               blur: blur,

@@ -142,8 +142,8 @@ class _PreparationScreenState extends ConsumerState<PreparationScreen>
                           child: NeuContainer(
                             style: active ? NeuStyle.inset : NeuStyle.extruded,
                             radius: 12,
-                            distance: active ? 3 : 4,
-                            blur: active ? 6 : 8,
+                            distance: active ? 2 : 3,
+                            blur: active ? 4 : 6,
                             color: active ? palette.softPrimary : palette.base,
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 14, vertical: 10),
@@ -193,31 +193,35 @@ class _PreparationScreenState extends ConsumerState<PreparationScreen>
                 child: AnimatedOpacity(
                   opacity: isKeyboardOpen ? 0.0 : 1.0,
                   duration: const Duration(milliseconds: 200),
-                  child: NeuContainer(
-                    style: NeuStyle.extruded,
-                    radius: 18,
-                    color: palette.primary,
-                    distance: 5,
-                    blur: 12,
-                    accentShadow: true,
-                    onTap: _onAdd,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 18, vertical: 14),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(LucideIcons.plus,
-                            size: 20, color: palette.onPrimary),
-                        const SizedBox(width: 6),
-                        Text(
-                          _fabLabels[_tab.index],
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: palette.onPrimary,
+                  child: Semantics(
+                    button: true,
+                    label: 'Tambah ${_fabLabels[_tab.index]}',
+                    excludeSemantics: true,
+                    child: NeuContainer(
+                      style: NeuStyle.extruded,
+                      radius: 18,
+                      color: palette.primary,
+                      distance: 4,
+                      blur: 8,
+                      onTap: _onAdd,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 18, vertical: 14),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(LucideIcons.plus,
+                              size: 20, color: palette.onPrimary),
+                          const SizedBox(width: 6),
+                          Text(
+                            _fabLabels[_tab.index],
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: palette.onPrimary,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),

@@ -1,5 +1,7 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/providers/navigation_providers.dart';
 import 'package:weddingmanagementf/core/widgets/animated_bottom_nav.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/dashboard_screen.dart';
@@ -50,8 +52,20 @@ class _MainShellState extends ConsumerState<MainShell> {
     });
 
     final currentTab = ref.watch(mainTabProvider);
+    final neu = AppTheme.of(context);
 
-    return PopScope(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness:
+            neu.isDark ? Brightness.light : Brightness.dark,
+        statusBarBrightness: neu.isDark ? Brightness.dark : Brightness.light,
+        systemNavigationBarColor: neu.base,
+        systemNavigationBarDividerColor: neu.base,
+        systemNavigationBarIconBrightness:
+            neu.isDark ? Brightness.light : Brightness.dark,
+      ),
+      child: PopScope(
       canPop: currentTab == 0,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && currentTab != 0) {
@@ -76,6 +90,7 @@ class _MainShellState extends ConsumerState<MainShell> {
           currentIndex: currentTab,
           onTap: (i) => ref.read(mainTabProvider.notifier).state = i,
         ),
+      ),
       ),
     );
   }

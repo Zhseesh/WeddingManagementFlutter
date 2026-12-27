@@ -16,6 +16,7 @@ class NeuButton extends StatefulWidget {
   final EdgeInsetsGeometry padding;
   final double radius;
   final double minHeight;
+  final String? semanticLabel;
 
   const NeuButton({
     super.key,
@@ -27,6 +28,7 @@ class NeuButton extends StatefulWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
     this.radius = 14,
     this.minHeight = 48,
+    this.semanticLabel,
   });
 
   @override
@@ -105,7 +107,8 @@ class _NeuButtonState extends State<NeuButton> {
     return Semantics(
       button: true,
       enabled: enabled,
-      label: widget.label,
+      label: widget.semanticLabel ?? widget.label,
+      excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
@@ -164,6 +167,7 @@ class _NeuIconButtonState extends State<NeuIconButton> {
         button: true,
         enabled: enabled,
         label: widget.tooltip,
+        excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
@@ -346,8 +347,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   String _formatBytes(int bytes) {
     if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1).replaceAll('.', ',')} KB';
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1).replaceAll('.', ',')} MB';
   }
 
   static const _accentPresets = [
@@ -398,7 +399,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           color: previewNeu.softPrimary,
                           distance: 2,
                           blur: 4,
-                          child: Icon(Icons.palette, color: previewNeu.primary, size: 20),
+                          child: Icon(LucideIcons.palette, color: previewNeu.primary, size: 20),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -442,39 +443,62 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: _accentPresets.map((c) {
-                      final active = c.toARGB32() == selectedColor.toARGB32();
-                      return Semantics(
-                        button: true,
-                        selected: active,
-                        label: 'Preset warna',
-                        child: GestureDetector(
-                          onTap: () {
-                            setDialogState(() => selectedColor = c);
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 150),
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: c,
-                              shape: BoxShape.circle,
-                              border: active
-                                  ? Border.all(color: previewNeu.ink, width: 2)
+                  for (var row = 0; row < 2; row++) ...[
+                    if (row > 0) const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: _accentPresets
+                          .skip(row * 4)
+                          .take(4)
+                          .map((c) {
+                        final active = c.toARGB32() == selectedColor.toARGB32();
+                        return Semantics(
+                          button: true,
+                          selected: active,
+                          label: 'Preset warna',
+                          excludeSemantics: true,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              setDialogState(() => selectedColor = c);
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 150),
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: c,
+                                shape: BoxShape.circle,
+                                border: active
+                                    ? Border.all(color: Colors.white, width: 2.5)
+                                    : null,
+                                boxShadow: active
+                                    ? [
+                                        BoxShadow(
+                                          color:
+                                              Colors.black.withValues(alpha: 0.18),
+                                          blurRadius: 4,
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                              child: active
+                                  ? Icon(
+                                      LucideIcons.check,
+                                      size: 16,
+                                      color: NeuPalette.contrast(
+                                                  c, Colors.white) >=
+                                              3
+                                          ? Colors.white
+                                          : const Color(0xFF17183D),
+                                    )
                                   : null,
                             ),
-                            child: active
-                                ? Icon(Icons.check,
-                                    size: 16, color: NeuPalette.contrast(c, Colors.white) >= 3 ? Colors.white : const Color(0xFF17183D))
-                                : null,
                           ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   NeuContainer(
                     style: NeuStyle.inset,
@@ -482,31 +506,50 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     distance: 3,
                     blur: 6,
                     padding: const EdgeInsets.all(4),
-                    child: ColorPicker(
-                      pickerColor: selectedColor,
-                      onColorChanged: (color) =>
-                          setDialogState(() => selectedColor = color),
-                      pickerAreaHeightPercent: 0.55,
-                      enableAlpha: false,
-                      displayThumbColor: true,
-                      paletteType: PaletteType.hsvWithHue,
-                      labelTypes: const [],
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: ColorPicker(
+                        pickerColor: selectedColor,
+                        onColorChanged: (color) =>
+                            setDialogState(() => selectedColor = color),
+                        pickerAreaHeightPercent: 0.55,
+                        enableAlpha: false,
+                        displayThumbColor: true,
+                        paletteType: PaletteType.hsvWithHue,
+                        labelTypes: const [],
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
+            actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Batal'),
-              ),
-              FilledButton(
-                onPressed: () {
-                  ref.read(themeColorProvider.notifier).setColor(selectedColor);
-                  Navigator.pop(ctx);
-                },
-                child: const Text('Simpan'),
+              Row(
+                children: [
+                  Expanded(
+                    child: NeuButton(
+                      label: 'Batal',
+                      variant: NeuButtonVariant.surface,
+                      minHeight: 44,
+                      onPressed: () => Navigator.pop(ctx),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: NeuButton(
+                      label: 'Simpan',
+                      variant: NeuButtonVariant.primary,
+                      minHeight: 44,
+                      onPressed: () {
+                        ref
+                            .read(themeColorProvider.notifier)
+                            .setColor(selectedColor);
+                        Navigator.pop(ctx);
+                      },
+                    ),
+                  ),
+                ],
               ),
             ],
           );
@@ -597,7 +640,7 @@ class _ProfileCard extends StatelessWidget {
                 color: palette.softPrimary,
                 distance: 3,
                 blur: 6,
-                child: Icon(Icons.favorite, color: palette.primary, size: 26),
+                child: Icon(LucideIcons.heart, color: palette.primary, size: 26),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -630,7 +673,7 @@ class _ProfileCard extends StatelessWidget {
               const SizedBox(width: 8),
               NeuButton(
                 label: 'Edit',
-                icon: Icons.edit,
+                icon: LucideIcons.pencil,
                 variant: NeuButtonVariant.soft,
                 minHeight: 44,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -721,16 +764,16 @@ class _SettingsCard extends StatelessWidget {
           ),
           const NeuDivider(height: 2),
           _row(
-            title: 'Backup data',
+            title: 'Cadangkan data',
             subtitle: 'Simpan semua data sebagai JSON',
-            actionLabel: 'Backup',
+            actionLabel: 'Cadangkan',
             onAction: onBackup,
             palette: palette,
             context: context,
           ),
           const NeuDivider(height: 2),
           _row(
-            title: 'Restore data',
+            title: 'Pulihkan data',
             subtitle: 'Pulihkan dari file JSON',
             actionLabel: 'Pilih file',
             onAction: onRestore,
@@ -752,8 +795,15 @@ class _SettingsCard extends StatelessWidget {
             subtitle: 'Wedding Management v$appVersion',
             actionLabel: 'Info',
             onAction: onAbout,
-            trailingPill: 'Update',
-            onTrailingTap: onUpdate,
+            palette: palette,
+            context: context,
+          ),
+          const NeuDivider(height: 2),
+          _row(
+            title: 'Periksa pembaruan',
+            subtitle: 'Cek versi terbaru yang tersedia',
+            actionLabel: 'Periksa',
+            onAction: onUpdate,
             palette: palette,
             context: context,
           ),
@@ -767,8 +817,6 @@ class _SettingsCard extends StatelessWidget {
     required String subtitle,
     required String actionLabel,
     required VoidCallback onAction,
-    String? trailingPill,
-    VoidCallback? onTrailingTap,
     required NeuPalette palette,
     required BuildContext context,
   }) {
@@ -787,35 +835,13 @@ class _SettingsCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          if (trailingPill != null)
-            Semantics(
-              button: true,
-              label: trailingPill,
-              child: GestureDetector(
-                onTap: onTrailingTap,
-                behavior: HitTestBehavior.opaque,
-                child: NeuContainer(
-                  style: NeuStyle.inset,
-                  radius: 20,
-                  color: palette.softPrimary,
-                  distance: 2,
-                  blur: 4,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  child: Text(
-                    trailingPill,
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: palette.primary),
-                  ),
-                ),
-              ),
-            )
-          else
-            NeuButton(
-              label: actionLabel,
-              variant: NeuButtonVariant.soft,
-              minHeight: 44,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              onPressed: onAction,
-            ),
+          NeuButton(
+            label: actionLabel,
+            variant: NeuButtonVariant.soft,
+            minHeight: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            onPressed: onAction,
+          ),
         ],
       ),
     );

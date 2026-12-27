@@ -132,10 +132,36 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
                 child: AnimatedOpacity(
                   opacity: showFab ? 1.0 : 0.0,
                   duration: const Duration(milliseconds: 200),
-                  child: FloatingActionButton.extended(
-                    onPressed: _onAdd,
-                    icon: const Icon(LucideIcons.plus),
-                    label: Text(_tab.index > 0 ? _fabLabels[_tab.index] : ''),
+                  child: Semantics(
+                    button: true,
+                    label: 'Tambah ${_tab.index > 0 ? _fabLabels[_tab.index] : ''}',
+                    excludeSemantics: true,
+                    child: NeuContainer(
+                      style: NeuStyle.extruded,
+                      radius: 18,
+                      color: neu.primary,
+                      distance: 4,
+                      blur: 8,
+                      onTap: _onAdd,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 18, vertical: 14),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(LucideIcons.plus,
+                              size: 20, color: neu.onPrimary),
+                          const SizedBox(width: 6),
+                          Text(
+                            _tab.index > 0 ? _fabLabels[_tab.index] : '',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: neu.onPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -413,9 +439,35 @@ class _TransactionTab extends ConsumerWidget {
             data: (items) {
               if (items.isEmpty) {
                 return Center(
-                  child: Text(
-                    'Belum ada transaksi.',
-                    style: TextStyle(color: neu.muted),
+                  child: Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        NeuContainer(
+                          style: NeuStyle.inset,
+                          radius: 28,
+                          width: 56,
+                          height: 56,
+                          child: Icon(LucideIcons.receipt,
+                              size: 26, color: neu.muted),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Belum ada transaksi',
+                          style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: neu.ink),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Tekan + Transaksi untuk mulai mencatat.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 11, color: neu.muted),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               }

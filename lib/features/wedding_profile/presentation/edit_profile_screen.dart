@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_divider.dart';
@@ -137,7 +138,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(
                   labelText: 'Nama Calon 1',
-                  prefixIcon: Icon(Icons.person),
+                  prefixIcon: Icon(LucideIcons.user),
                 ),
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
@@ -148,7 +149,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(
                   labelText: 'Nama Calon 2',
-                  prefixIcon: Icon(Icons.person),
+                  prefixIcon: Icon(LucideIcons.user),
                 ),
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
@@ -161,19 +162,19 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   children: [
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.event),
+                      leading: const Icon(LucideIcons.calendar),
                       title: const Text('Tanggal Pernikahan'),
                       subtitle: Text(_formatDate(_weddingDate)),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: const Icon(LucideIcons.chevronRight),
                       onTap: () => _pickDate(isWedding: true),
                     ),
                     const NeuDivider(height: 2),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.favorite_border),
+                      leading: const Icon(LucideIcons.heart),
                       title: const Text('Tanggal Lamaran (opsional)'),
                       subtitle: Text(_formatDate(_engagementDate)),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: const Icon(LucideIcons.chevronRight),
                       onTap: () => _pickDate(isWedding: false),
                     ),
                   ],
@@ -185,7 +186,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(
                   labelText: 'Lokasi Pernikahan (opsional)',
-                  prefixIcon: Icon(Icons.location_on),
+                  prefixIcon: Icon(LucideIcons.mapPin),
                 ),
               ),
               const SizedBox(height: 12),
@@ -194,14 +195,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 maxLines: 3,
                 decoration: const InputDecoration(
                   labelText: 'Catatan (opsional)',
-                  prefixIcon: Icon(Icons.notes),
+                  prefixIcon: Icon(LucideIcons.notebookPen),
                   alignLabelWithHint: true,
                 ),
               ),
               const SizedBox(height: 24),
               NeuButton(
                 label: _submitting ? 'Menyimpan...' : 'Simpan Perubahan',
-                icon: _submitting ? null : Icons.check,
+                icon: _submitting ? null : LucideIcons.check,
                 variant: NeuButtonVariant.primary,
                 expand: true,
                 onPressed: _submitting ? null : _submit,

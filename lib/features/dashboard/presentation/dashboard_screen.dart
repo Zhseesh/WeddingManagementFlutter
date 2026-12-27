@@ -135,7 +135,7 @@ class _HeroCard extends StatelessWidget {
             neu.base,
           ],
         ),
-        boxShadow: neu.extrudedShadows(distance: 6, blur: 14, accent: neu.primary),
+        boxShadow: neu.extrudedShadows(distance: 5, blur: 12),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
@@ -161,7 +161,7 @@ class _HeroCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   if (!isPast && !isToday) ...[
                     Text(
-                      '$days',
+                      NumberFormat.decimalPattern('id_ID').format(days),
                       style: TextStyle(
                         fontSize: 36,
                         fontWeight: FontWeight.w800,
@@ -250,8 +250,8 @@ class _StatsGrid extends StatelessWidget {
         bg: neu.isDark ? const Color(0xFF1B2A44) : const Color(0xFFDCE7FA),
       ),
       _StatItem(
-        label: 'Progres Anggaran',
-        value: '${percent.toStringAsFixed(1)}%',
+        label: 'Progres',
+        value: '${percent.toStringAsFixed(1).replaceAll('.', ',')}%',
         icon: LucideIcons.trendingUp,
         color: AppTheme.warning,
         bg: neu.softWarning,
@@ -436,11 +436,30 @@ class _CategoryList extends StatelessWidget {
         ),
       );
     }
+    final totalCategoryBudget =
+        categories.fold<int>(0, (sum, c) => sum + c.budget);
     return NeuContainer(
       radius: 18,
       padding: const EdgeInsets.all(14),
       child: Column(
-        children: categories.asMap().entries.map((entry) {
+        children: [
+          if (totalCategoryBudget == 0)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Icon(LucideIcons.info, size: 14, color: neu.muted),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Anggaran kategori belum dialokasikan.',
+                      style: TextStyle(fontSize: 11, color: neu.muted),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ...categories.asMap().entries.map((entry) {
           final index = entry.key;
           final c = entry.value;
           final color = _parseHex(c.colorHex, neu.primary);
@@ -487,7 +506,8 @@ class _CategoryList extends StatelessWidget {
               ),
             ],
           );
-        }).toList(),
+        }),
+        ],
       ),
     );
   }
