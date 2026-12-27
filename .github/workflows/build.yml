@@ -33,7 +33,7 @@ jobs:
 
       # Cache Gradle User Home (wrapper, dependency, build cache)
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
