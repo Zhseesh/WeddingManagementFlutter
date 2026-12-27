@@ -236,10 +236,12 @@ class _InstallmentFormSheetState extends ConsumerState<_InstallmentFormSheet> {
               onDateChanged: (date) => setState(() => e.value.dueDate = date),
               onAmountChanged: () => setState(() {}),
             )),
-            TextButton.icon(
+            NeuButton(
+              label: 'Tambah Termin',
+              icon: LucideIcons.plus,
+              variant: NeuButtonVariant.soft,
+              expand: true,
               onPressed: () => setState(() => _schedules.add(_ScheduleDraft(dueDate: DateTime.now().add(const Duration(days: 30))))),
-              icon: const Icon(LucideIcons.plus),
-              label: const Text('Tambah Termin'),
             ),
             const SizedBox(height: 8),
             NeuContainer(

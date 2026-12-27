@@ -1,4 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -140,11 +141,12 @@ class _ReminderFormSheetState extends ConsumerState<_ReminderFormSheet> {
         title: const Text('Hapus pengingat?'),
         content: const Text('Pengingat ini akan dihapus permanen.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Hapus'),
+          NeuDialogActions(
+            secondaryLabel: 'Batal',
+            onSecondary: () => Navigator.pop(ctx, false),
+            primaryLabel: 'Hapus',
+            primaryVariant: NeuButtonVariant.danger,
+            onPrimary: () => Navigator.pop(ctx, true),
           ),
         ],
       ),

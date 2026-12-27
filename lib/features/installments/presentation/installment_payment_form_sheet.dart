@@ -1,4 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -101,8 +102,12 @@ class _InstallmentPaymentFormSheetState
           title: const Text('Melebihi Sisa'),
           content: const Text('Nominal melebihi sisa termin. Lanjutkan?'),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Lanjut')),
+            NeuDialogActions(
+              secondaryLabel: 'Batal',
+              onSecondary: () => Navigator.pop(ctx, false),
+              primaryLabel: 'Lanjut',
+              onPrimary: () => Navigator.pop(ctx, true),
+            ),
           ],
         ),
       );

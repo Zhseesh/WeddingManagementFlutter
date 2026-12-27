@@ -381,22 +381,13 @@ class _SectionHead extends StatelessWidget {
           ),
         ),
         if (actionLabel != null && onAction != null)
-          TextButton(
+          NeuButton(
+            label: actionLabel!,
+            variant: NeuButtonVariant.soft,
+            minHeight: 36,
+            radius: 12,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             onPressed: onAction,
-            style: TextButton.styleFrom(
-              foregroundColor: neu.primary,
-              backgroundColor: neu.softPrimary,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              minimumSize: const Size(44, 44),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              textStyle: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            child: Text(actionLabel!),
           ),
       ],
     );

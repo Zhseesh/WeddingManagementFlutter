@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -149,11 +150,12 @@ class _EngagementFormSheetState extends ConsumerState<_EngagementFormSheet> {
         title: const Text('Hapus item?'),
         content: const Text('Item ini akan dihapus permanen.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Hapus'),
+          NeuDialogActions(
+            secondaryLabel: 'Batal',
+            onSecondary: () => Navigator.pop(ctx, false),
+            primaryLabel: 'Hapus',
+            primaryVariant: NeuButtonVariant.danger,
+            onPrimary: () => Navigator.pop(ctx, true),
           ),
         ],
       ),

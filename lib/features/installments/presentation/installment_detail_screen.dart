@@ -28,8 +28,13 @@ class InstallmentDetailScreen extends ConsumerWidget {
         title: const Text('Batalkan cicilan?'),
         content: const Text('Cicilan akan ditandai "Dibatalkan". Riwayat pembayaran tetap ada.'),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Batal')),
-          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Batalkan')),
+          NeuDialogActions(
+            secondaryLabel: 'Batal',
+            onSecondary: () => Navigator.of(ctx).pop(false),
+            primaryLabel: 'Batalkan',
+            primaryVariant: NeuButtonVariant.danger,
+            onPrimary: () => Navigator.of(ctx).pop(true),
+          ),
         ],
       ),
     );
@@ -48,8 +53,13 @@ class InstallmentDetailScreen extends ConsumerWidget {
         title: const Text('Void pembayaran?'),
         content: const Text('Transaksi terkait tidak dihapus, tetapi tidak lagi dihitung.'),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Batal')),
-          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Void')),
+          NeuDialogActions(
+            secondaryLabel: 'Batal',
+            onSecondary: () => Navigator.of(ctx).pop(false),
+            primaryLabel: 'Void',
+            primaryVariant: NeuButtonVariant.danger,
+            onPrimary: () => Navigator.of(ctx).pop(true),
+          ),
         ],
       ),
     );

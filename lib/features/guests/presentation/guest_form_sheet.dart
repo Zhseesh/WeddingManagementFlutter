@@ -38,17 +38,15 @@ Future<void> showGuestAddDialog(BuildContext context, WidgetRef ref) async {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Batal'),
-        ),
-        FilledButton(
-          onPressed: () {
+        NeuDialogActions(
+          secondaryLabel: 'Batal',
+          onSecondary: () => Navigator.pop(ctx, false),
+          primaryLabel: 'Simpan',
+          onPrimary: () {
             if (formKey.currentState?.validate() ?? false) {
               Navigator.pop(ctx, true);
             }
           },
-          child: const Text('Simpan'),
         ),
       ],
     ),
@@ -173,16 +171,12 @@ Future<void> showGuestEditSheet(
         title: const Text('Hapus tamu?'),
         content: Text('"${initial.name}" akan dihapus dari daftar tamu.'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(ctx).colorScheme.error,
-            ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Hapus'),
+          NeuDialogActions(
+            secondaryLabel: 'Batal',
+            onSecondary: () => Navigator.pop(ctx, false),
+            primaryLabel: 'Hapus',
+            primaryVariant: NeuButtonVariant.danger,
+            onPrimary: () => Navigator.pop(ctx, true),
           ),
         ],
       ),

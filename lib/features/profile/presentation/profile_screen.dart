@@ -132,13 +132,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           'Aplikasi akan otomatis menyimpan backup data saat ini terlebih dahulu.',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Restore'),
+          NeuDialogActions(
+            secondaryLabel: 'Batal',
+            onSecondary: () => Navigator.of(ctx).pop(false),
+            primaryLabel: 'Restore',
+            onPrimary: () => Navigator.of(ctx).pop(true),
           ),
         ],
       ),
@@ -223,22 +221,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   'Unduh dan pasang pembaruan sekarang?',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Nanti'),
-          ),
           if (result.apkUrl != null)
-            FilledButton(
-              onPressed: () {
+            NeuDialogActions(
+              secondaryLabel: 'Nanti',
+              onSecondary: () => Navigator.of(ctx).pop(),
+              primaryLabel: 'Download',
+              onPrimary: () {
                 Navigator.of(ctx).pop();
                 unawaited(_downloadAndInstall(context, result.apkUrl!));
               },
-              child: const Text('Download'),
             )
           else
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Tutup'),
+            NeuDialogActions(
+              primaryLabel: 'Tutup',
+              onPrimary: () => Navigator.of(ctx).pop(),
             ),
         ],
       ),
@@ -252,9 +248,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         title: const Text('Aplikasi sudah terbaru'),
         content: Text('Wedding Management v$currentVersion sudah versi terbaru.'),
         actions: [
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Tutup'),
+          NeuDialogActions(
+            primaryLabel: 'Tutup',
+            onPrimary: () => Navigator.of(ctx).pop(),
           ),
         ],
       ),
@@ -297,12 +293,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             },
           ),
           actions: [
-            TextButton(
-              onPressed: () {
+            NeuDialogActions(
+              primaryLabel: 'Batal',
+              primaryVariant: NeuButtonVariant.surface,
+              onPrimary: () {
                 cancelled = true;
                 Navigator.of(ctx).pop();
               },
-              child: const Text('Batal'),
             ),
           ],
         ),

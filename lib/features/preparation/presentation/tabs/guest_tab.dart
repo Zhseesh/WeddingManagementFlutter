@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:material_ui/material_ui.dart';
@@ -128,10 +129,15 @@ class _GuestTabState extends ConsumerState<GuestTab> {
                                         fontWeight: FontWeight.w700,
                                         color: palette.ink)),
                               ),
-                              TextButton.icon(
+                              NeuButton(
+                                label: 'Ekspor CSV',
+                                icon: LucideIcons.download,
+                                variant: NeuButtonVariant.soft,
+                                minHeight: 36,
+                                radius: 12,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 6),
                                 onPressed: () => _exportCsv(filtered),
-                                icon: const Icon(LucideIcons.download, size: 16),
-                                label: const Text('Ekspor CSV', style: TextStyle(fontSize: 12)),
                               ),
                             ],
                           ),

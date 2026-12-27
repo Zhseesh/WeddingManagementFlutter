@@ -43,12 +43,13 @@ class BudgetScreen extends ConsumerWidget {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
-          FilledButton(
-            onPressed: () {
+          NeuDialogActions(
+            secondaryLabel: 'Batal',
+            onSecondary: () => Navigator.pop(ctx, false),
+            primaryLabel: 'Simpan',
+            onPrimary: () {
               if (formKey.currentState?.validate() ?? false) Navigator.pop(ctx, true);
             },
-            child: const Text('Simpan'),
           ),
         ],
       ),
@@ -112,23 +113,23 @@ class BudgetScreen extends ConsumerWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton(
+                      child: NeuButton(
+                        label: 'Hapus',
+                        variant: NeuButtonVariant.danger,
+                        minHeight: 46,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
                         onPressed: () => Navigator.pop(ctx, 'delete'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppTheme.error,
-                          side: const BorderSide(color: AppTheme.error),
-                          minimumSize: const Size(0, 46),
-                        ),
-                        child: const Text('Hapus'),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       flex: 2,
-                      child: ElevatedButton(
+                      child: NeuButton(
+                        label: 'Simpan Perubahan',
+                        variant: NeuButtonVariant.primary,
+                        minHeight: 46,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
                         onPressed: () => Navigator.pop(ctx, 'save'),
-                        style: ElevatedButton.styleFrom(minimumSize: const Size(0, 46)),
-                        child: const Text('Simpan Perubahan'),
                       ),
                     ),
                   ],
@@ -149,11 +150,12 @@ class BudgetScreen extends ConsumerWidget {
           title: const Text('Hapus kategori?'),
           content: const Text('Transaksi di kategori ini akan menjadi "Tanpa Kategori".'),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Hapus'),
+            NeuDialogActions(
+              secondaryLabel: 'Batal',
+              onSecondary: () => Navigator.pop(ctx, false),
+              primaryLabel: 'Hapus',
+              primaryVariant: NeuButtonVariant.danger,
+              onPrimary: () => Navigator.pop(ctx, true),
             ),
           ],
         ),
@@ -212,10 +214,12 @@ class BudgetScreen extends ConsumerWidget {
                       labelText: 'Total Anggaran', prefixText: 'Rp '),
                 ),
                 const SizedBox(height: 24),
-                ElevatedButton(
+                NeuButton(
+                  label: 'Simpan Perubahan',
+                  variant: NeuButtonVariant.primary,
+                  expand: true,
+                  minHeight: 46,
                   onPressed: () => Navigator.pop(ctx, 'save'),
-                  style: ElevatedButton.styleFrom(minimumSize: const Size(0, 46)),
-                  child: const Text('Simpan Perubahan'),
                 ),
               ],
             ),
@@ -345,14 +349,21 @@ class BudgetScreen extends ConsumerWidget {
                       color: neu.ink)),
               const Spacer(),
               budgetAsync.maybeWhen(
-                data: (b) => b == null ? const SizedBox.shrink() : TextButton.icon(
-                  onPressed: () {
-                    final cats = spendingAsync.asData?.value ?? const [];
-                    _addCategory(context, ref, b.id!, cats.length);
-                  },
-                  icon: const Icon(LucideIcons.plus, size: 18),
-                  label: const Text('Kategori', style: TextStyle(fontSize: 12)),
-                ),
+                data: (b) => b == null
+                    ? const SizedBox.shrink()
+                    : NeuButton(
+                        label: 'Kategori',
+                        icon: LucideIcons.plus,
+                        variant: NeuButtonVariant.soft,
+                        minHeight: 36,
+                        radius: 12,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 6),
+                        onPressed: () {
+                          final cats = spendingAsync.asData?.value ?? const [];
+                          _addCategory(context, ref, b.id!, cats.length);
+                        },
+                      ),
                 orElse: () => const SizedBox.shrink(),
               ),
             ],

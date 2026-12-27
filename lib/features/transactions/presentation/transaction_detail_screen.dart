@@ -32,13 +32,12 @@ class TransactionDetailScreen extends ConsumerWidget {
           'dalam ringkasan dan laporan.',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Void'),
+          NeuDialogActions(
+            secondaryLabel: 'Batal',
+            onSecondary: () => Navigator.of(ctx).pop(false),
+            primaryLabel: 'Void',
+            primaryVariant: NeuButtonVariant.danger,
+            onPrimary: () => Navigator.of(ctx).pop(true),
           ),
         ],
       ),

@@ -203,6 +203,7 @@ class _PreparationScreenState extends ConsumerState<PreparationScreen>
                       color: palette.primary,
                       distance: 4,
                       blur: 8,
+                      accentShadow: true,
                       onTap: _onAdd,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 18, vertical: 14),

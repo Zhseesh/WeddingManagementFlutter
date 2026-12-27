@@ -141,13 +141,11 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
           'Semua data saat ini akan DIGANTI dengan data dari file backup.',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Import'),
+          NeuDialogActions(
+            secondaryLabel: 'Batal',
+            onSecondary: () => Navigator.of(ctx).pop(false),
+            primaryLabel: 'Import',
+            onPrimary: () => Navigator.of(ctx).pop(true),
           ),
         ],
       ),

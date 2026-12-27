@@ -131,6 +131,54 @@ class _NeuButtonState extends State<NeuButton> {
   }
 }
 
+/// Baris aksi dialog seragam: tombol sekunder surface dan primer aksen/danger.
+class NeuDialogActions extends StatelessWidget {
+  final String? secondaryLabel;
+  final VoidCallback? onSecondary;
+  final String primaryLabel;
+  final VoidCallback? onPrimary;
+  final NeuButtonVariant primaryVariant;
+  final IconData? primaryIcon;
+
+  const NeuDialogActions({
+    super.key,
+    this.secondaryLabel,
+    this.onSecondary,
+    required this.primaryLabel,
+    this.onPrimary,
+    this.primaryVariant = NeuButtonVariant.primary,
+    this.primaryIcon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        if (secondaryLabel != null) ...[
+          Expanded(
+            child: NeuButton(
+              label: secondaryLabel!,
+              variant: NeuButtonVariant.surface,
+              minHeight: 44,
+              onPressed: onSecondary,
+            ),
+          ),
+          const SizedBox(width: 10),
+        ],
+        Expanded(
+          child: NeuButton(
+            label: primaryLabel,
+            icon: primaryIcon,
+            variant: primaryVariant,
+            minHeight: 44,
+            onPressed: onPrimary,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Tombol ikon bulat neumorphic dengan area sentuh minimal 44px.
 class NeuIconButton extends StatefulWidget {
   final IconData icon;

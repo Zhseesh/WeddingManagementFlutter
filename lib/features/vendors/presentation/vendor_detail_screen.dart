@@ -28,8 +28,13 @@ class VendorDetailScreen extends ConsumerWidget {
         title: const Text('Void pembayaran?'),
         content: const Text('Transaksi terkait tidak dihapus, tetapi tidak dihitung sebagai pembayaran.'),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Batal')),
-          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Void')),
+          NeuDialogActions(
+            secondaryLabel: 'Batal',
+            onSecondary: () => Navigator.of(ctx).pop(false),
+            primaryLabel: 'Void',
+            primaryVariant: NeuButtonVariant.danger,
+            onPrimary: () => Navigator.of(ctx).pop(true),
+          ),
         ],
       ),
     );
@@ -109,27 +114,34 @@ class VendorDetailScreen extends ConsumerWidget {
       ),
       floatingActionButton: detail == null
           ? null
-          : NeuContainer(
-              style: NeuStyle.extruded,
-              radius: 18,
-              color: palette.primary,
-              accentShadow: true,
-              onTap: () => showPaymentFormSheet(context, detail.summary),
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(LucideIcons.plus, size: 20, color: palette.onPrimary),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Catat Pembayaran',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: palette.onPrimary,
+          : Semantics(
+              button: true,
+              label: 'Catat Pembayaran',
+              excludeSemantics: true,
+              child: NeuContainer(
+                style: NeuStyle.extruded,
+                radius: 18,
+                color: palette.primary,
+                distance: 4,
+                blur: 8,
+                accentShadow: true,
+                onTap: () => showPaymentFormSheet(context, detail.summary),
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(LucideIcons.plus, size: 20, color: palette.onPrimary),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Catat Pembayaran',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: palette.onPrimary,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
     );

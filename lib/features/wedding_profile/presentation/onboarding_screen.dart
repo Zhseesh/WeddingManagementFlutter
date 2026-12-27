@@ -67,9 +67,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               alignment: Alignment.centerRight,
               child: Padding(
                 padding: const EdgeInsets.all(8),
-                child: TextButton(
+                child: NeuButton(
+                  label: 'Lewati',
+                  variant: NeuButtonVariant.soft,
+                  minHeight: 40,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   onPressed: _finish,
-                  child: const Text('Lewati'),
                 ),
               ),
             ),

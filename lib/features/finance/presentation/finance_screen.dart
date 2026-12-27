@@ -142,6 +142,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
                       color: neu.primary,
                       distance: 4,
                       blur: 8,
+                      accentShadow: true,
                       onTap: _onAdd,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 18, vertical: 14),
