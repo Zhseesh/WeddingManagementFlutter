@@ -281,7 +281,7 @@ class BudgetScreen extends ConsumerWidget {
       },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 100),
         children: [
           budgetAsync.maybeWhen(
             data: (b) => b == null

@@ -290,7 +290,7 @@ class _FinanceStats extends StatelessWidget {
     ];
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: LayoutBuilder(
         builder: (context, constraints) {
           const gap = 12.0;
