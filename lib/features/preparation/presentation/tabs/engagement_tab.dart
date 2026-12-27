@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
 import 'package:weddingmanagementf/features/engagement/presentation/engagement_form_sheet.dart';
 import 'package:weddingmanagementf/features/engagement/presentation/providers/engagement_providers.dart';
 
@@ -37,45 +38,58 @@ class EngagementTab extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
             itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (_, i) {
               final item = items[i];
-              return Card(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () =>
-                      showEngagementFormSheet(context, initial: item),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(item.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: palette.ink)),
+              return NeuContainer(
+                radius: 16,
+                onTap: () => showEngagementFormSheet(context, initial: item),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(item.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: palette.ink)),
+                          ),
+                          const SizedBox(width: 8),
+                          NeuContainer(
+                            style: NeuStyle.inset,
+                            radius: 10,
+                            color: palette.softPrimary,
+                            distance: 2,
+                            blur: 4,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            child: Text(
+                              item.statusEnum.label,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: palette.primary,
+                              ),
                             ),
-                            Chip(
-                              label: Text(item.statusEnum.label),
-                              visualDensity: VisualDensity.compact,
-                              labelStyle: const TextStyle(fontSize: 10),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
                           '${item.quantity} × ${CurrencyFormatter.format(item.actualPrice > 0 ? item.actualPrice : item.estimatedPrice)}',
-                          style: TextStyle(
-                              fontSize: 12, color: palette.muted),
+                          style: TextStyle(fontSize: 12, color: palette.muted),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               );

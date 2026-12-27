@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
 import 'package:weddingmanagementf/features/guests/data/guest_model.dart';
 import 'package:weddingmanagementf/features/guests/presentation/providers/guest_providers.dart';
 import 'package:weddingmanagementf/features/wedding_profile/presentation/providers/wedding_profile_providers.dart';
@@ -104,8 +105,12 @@ Future<void> showGuestEditSheet(
         padding: EdgeInsets.only(bottom: keyboardPadding),
         child: Container(
           decoration: BoxDecoration(
-            color: palette.surface,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            color: palette.base,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+            boxShadow: [
+              BoxShadow(color: palette.lightShadow, offset: const Offset(0, -4), blurRadius: 12),
+              BoxShadow(color: palette.darkShadow, offset: const Offset(0, 6), blurRadius: 18),
+            ],
           ),
           padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + safeAreaPadding),
           child: Column(
@@ -133,25 +138,21 @@ Future<void> showGuestEditSheet(
               Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton(
+                    child: NeuButton(
+                      label: 'Hapus',
+                      variant: NeuButtonVariant.danger,
+                      expand: true,
                       onPressed: () => Navigator.pop(ctx, 'delete'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.error,
-                        side: const BorderSide(color: AppTheme.error),
-                        minimumSize: const Size(0, 46),
-                      ),
-                      child: const Text('Hapus'),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     flex: 2,
-                    child: ElevatedButton(
+                    child: NeuButton(
+                      label: 'Simpan Perubahan',
+                      variant: NeuButtonVariant.primary,
+                      expand: true,
                       onPressed: () => Navigator.pop(ctx, 'save'),
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(0, 46),
-                      ),
-                      child: const Text('Simpan Perubahan'),
                     ),
                   ),
                 ],

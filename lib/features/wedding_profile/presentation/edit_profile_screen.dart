@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_divider.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:weddingmanagementf/features/wedding_profile/data/wedding_profile_model.dart';
 import 'package:weddingmanagementf/features/wedding_profile/presentation/providers/wedding_profile_providers.dart';
@@ -151,19 +154,22 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
               ),
               const SizedBox(height: 12),
-              Card(
-                margin: EdgeInsets.zero,
+              NeuContainer(
+                radius: 18,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
                 child: Column(
                   children: [
                     ListTile(
+                      contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.event),
                       title: const Text('Tanggal Pernikahan'),
                       subtitle: Text(_formatDate(_weddingDate)),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _pickDate(isWedding: true),
                     ),
-                    const Divider(height: 1),
+                    const NeuDivider(height: 2),
                     ListTile(
+                      contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.favorite_border),
                       title: const Text('Tanggal Lamaran (opsional)'),
                       subtitle: Text(_formatDate(_engagementDate)),
@@ -193,18 +199,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              ElevatedButton(
+              NeuButton(
+                label: _submitting ? 'Menyimpan...' : 'Simpan Perubahan',
+                icon: _submitting ? null : Icons.check,
+                variant: NeuButtonVariant.primary,
+                expand: true,
                 onPressed: _submitting ? null : _submit,
-                child: _submitting
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Text('Simpan Perubahan'),
               ),
             ],
           ),

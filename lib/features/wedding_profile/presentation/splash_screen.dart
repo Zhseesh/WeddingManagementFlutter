@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/services/notification_service.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
 import '../../../app/app_init.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -50,15 +52,24 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final palette = AppTheme.of(context);
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(LucideIcons.heart, size: 96, color: scheme.primary),
-              const SizedBox(height: 16),
+              NeuContainer(
+                style: NeuStyle.inset,
+                radius: 48,
+                width: 96,
+                height: 96,
+                color: palette.softPrimary,
+                distance: 4,
+                blur: 8,
+                child: Icon(LucideIcons.heart, size: 44, color: palette.primary),
+              ),
+              const SizedBox(height: 20),
               Text(
                 'Wedding Management',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -68,13 +79,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               const SizedBox(height: 8),
               Text(
                 'Persiapan & Keuangan dalam satu tempat',
-                style: Theme.of(context).textTheme.bodyMedium,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: palette.muted),
               ),
               const SizedBox(height: 32),
-              const SizedBox(
+              SizedBox(
                 width: 24,
                 height: 24,
-                child: CircularProgressIndicator(strokeWidth: 2.5),
+                child: CircularProgressIndicator(strokeWidth: 2.5, color: palette.primary),
               ),
             ],
           ),

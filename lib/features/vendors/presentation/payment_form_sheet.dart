@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
 import 'package:weddingmanagementf/features/budget/presentation/providers/budget_providers.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:weddingmanagementf/features/reports/presentation/providers/report_providers.dart';
@@ -37,7 +38,7 @@ class _PaymentFormSheetState extends ConsumerState<_PaymentFormSheet> {
   final _descCtrl = TextEditingController();
   DateTime _date = DateTime.now();
   String _method = 'Transfer';
-  int? _categoryId; // <-- STATE BARU
+  int? _categoryId;
   bool _saving = false;
   static const _methods = ['Cash', 'Transfer', 'E-Wallet', 'Kartu', 'Lainnya'];
 
@@ -79,7 +80,7 @@ class _PaymentFormSheetState extends ConsumerState<_PaymentFormSheet> {
     try {
       await ref.read(vendorRepositoryProvider).recordPayment(
             vendor: widget.summary.vendor,
-            categoryId: _categoryId, // <-- KIRIM KE REPO
+            categoryId: _categoryId,
             amount: amount,
             date: _date,
             paymentMethod: _method,
@@ -105,7 +106,7 @@ class _PaymentFormSheetState extends ConsumerState<_PaymentFormSheet> {
   Widget build(BuildContext context) {
     final s = widget.summary;
     final catsAsync = ref.watch(budgetCategoriesProvider);
-    final palette = AppTheme.of(context); // <-- AMBIL KATEGORI
+    final palette = AppTheme.of(context);
 
     return FormSheetScaffold(
       title: 'Catat Pembayaran',
@@ -116,12 +117,10 @@ class _PaymentFormSheetState extends ConsumerState<_PaymentFormSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
+            NeuContainer(
+              style: NeuStyle.inset,
+              radius: 12,
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: palette.softBg,
-                borderRadius: BorderRadius.circular(12),
-              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -162,23 +161,28 @@ class _PaymentFormSheetState extends ConsumerState<_PaymentFormSheet> {
             DropdownButtonFormField<String>(
               initialValue: _method,
               borderRadius: BorderRadius.circular(16),
-              dropdownColor: palette.surface,
+              dropdownColor: palette.base,
               decoration: const InputDecoration(labelText: 'Metode'),
               items: _methods.map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
               onChanged: (v) => setState(() => _method = v ?? 'Transfer'),
             ),
             const SizedBox(height: 12),
-            // DROPDOWN KATEGORI BARU
             catsAsync.when(
-              loading: () => const LinearProgressIndicator(),
+              loading: () => const Center(
+                child: SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
               error: (e, _) => Text('Error: $e'),
               data: (cats) => DropdownButtonFormField<int?>(
                 initialValue: _categoryId,
                 borderRadius: BorderRadius.circular(16),
-                dropdownColor: palette.surface,
+                dropdownColor: palette.base,
                 decoration: const InputDecoration(labelText: 'Kategori Anggaran (opsional)'),
                 items: [
-                  const DropdownMenuItem<int?>(value: null, child: Text('— Tanpa kategori —')),
+                  const DropdownMenuItem<int?>(value: null, child: Text('Tanpa kategori')),
                   ...cats.map((c) => DropdownMenuItem<int?>(value: c.id, child: Text(c.name))),
                 ],
                 onChanged: (v) => setState(() => _categoryId = v),

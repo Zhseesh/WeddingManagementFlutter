@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_divider.dart';
 import 'package:weddingmanagementf/features/installments/data/installment_model.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:weddingmanagementf/features/installments/presentation/providers/installment_providers.dart';
@@ -239,9 +242,10 @@ class _InstallmentFormSheetState extends ConsumerState<_InstallmentFormSheet> {
               label: const Text('Tambah Termin'),
             ),
             const SizedBox(height: 8),
-            Container(
+            NeuContainer(
+              style: NeuStyle.inset,
+              radius: 12,
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: palette.softBg, borderRadius: BorderRadius.circular(10)),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -250,7 +254,7 @@ class _InstallmentFormSheetState extends ConsumerState<_InstallmentFormSheet> {
                   Text(
                     CurrencyFormatter.format(_schedulesTotal),
                     style: TextStyle(
-                        fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary),
+                        fontWeight: FontWeight.w700, color: palette.primary),
                   ),
                 ],
               ),
@@ -292,25 +296,28 @@ class _ScheduleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return NeuContainer(
       margin: const EdgeInsets.only(bottom: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
+      radius: 16,
+      padding: const EdgeInsets.all(12),
+      child: Column(
           children: [
             Row(
               children: [
                 Text('Termin ${index + 1}', style: const TextStyle(fontWeight: FontWeight.w700)),
                 const Spacer(),
                 if (onRemove != null)
-                  IconButton(
-                    icon: const Icon(LucideIcons.x, size: 18, color: AppTheme.error),
+                  NeuIconButton(
+                    icon: LucideIcons.x,
+                    tooltip: 'Hapus termin',
+                    color: AppTheme.error,
+                    size: 44,
+                    iconSize: 18,
                     onPressed: onRemove,
-                    visualDensity: VisualDensity.compact,
                   ),
               ],
             ),
-            const Divider(),
+            const NeuDivider(height: 2),
             InkWell(
               onTap: () async {
                 final picked = await showDatePicker(
@@ -347,7 +354,6 @@ class _ScheduleCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }

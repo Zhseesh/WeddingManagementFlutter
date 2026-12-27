@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart'; // 👈 Tambahan import Lucide
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_progress_bar.dart';
 import 'package:weddingmanagementf/features/guests/data/guest_model.dart';
 import 'package:weddingmanagementf/features/guests/presentation/guest_form_sheet.dart';
 import 'package:weddingmanagementf/features/guests/presentation/providers/guest_providers.dart';
@@ -100,7 +102,7 @@ class _GuestTabState extends ConsumerState<GuestTab> {
               }
 
               final invited = filtered.where((g) => g.isInvited).length;
-              
+
               return RefreshIndicator(
                 onRefresh: () async {
                   ref.invalidate(guestListProvider);
@@ -110,38 +112,33 @@ class _GuestTabState extends ConsumerState<GuestTab> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: palette.surface,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: palette.line),
-                      ),
+                    NeuContainer(
+                      padding: const EdgeInsets.all(14),
+                      radius: 16,
                       child: Column(
                         children: [
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text('$invited / ${filtered.length} diundang',
-                                  style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: palette.ink)),
+                              Expanded(
+                                child: Text('$invited / ${filtered.length} diundang',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: palette.ink)),
+                              ),
                               TextButton.icon(
-                                onPressed: () => _exportCsv(filtered), 
+                                onPressed: () => _exportCsv(filtered),
                                 icon: const Icon(LucideIcons.download, size: 16),
                                 label: const Text('Ekspor CSV', style: TextStyle(fontSize: 12)),
                               ),
                             ],
                           ),
                           const SizedBox(height: 4),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: LinearProgressIndicator(
-                              value: filtered.isEmpty ? 0 : invited / filtered.length,
-                              minHeight: 8,
-                              backgroundColor: palette.line,
-                            ),
+                          NeuProgressBar(
+                            value: filtered.isEmpty ? 0 : invited / filtered.length,
+                            height: 8,
                           ),
                         ],
                       ),
@@ -151,10 +148,10 @@ class _GuestTabState extends ConsumerState<GuestTab> {
                     ...filtered.asMap().entries.map((entry) {
                       final idx = entry.key;
                       final guest = entry.value;
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(16),
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: NeuContainer(
+                          radius: 16,
                           onTap: () => showGuestEditSheet(context, ref, guest),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
@@ -165,21 +162,22 @@ class _GuestTabState extends ConsumerState<GuestTab> {
                                   value: guest.isInvited,
                                   onChanged: (_) => _toggle(ref, guest),
                                 ),
-                                Container(
-                                  width: 26,
-                                  height: 26,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: Color.lerp(
-                                        Theme.of(context).colorScheme.primary, palette.surface, 0.88),
-                                    borderRadius: BorderRadius.circular(7),
-                                  ),
-                                  child: Text(
-                                    '${idx + 1}',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                      color: Theme.of(context).colorScheme.primary,
+                                NeuContainer(
+                                  style: NeuStyle.inset,
+                                  radius: 8,
+                                  width: 28,
+                                  height: 28,
+                                  color: palette.softPrimary,
+                                  distance: 2,
+                                  blur: 4,
+                                  child: Center(
+                                    child: Text(
+                                      '${idx + 1}',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        color: palette.primary,
+                                      ),
                                     ),
                                   ),
                                 ),

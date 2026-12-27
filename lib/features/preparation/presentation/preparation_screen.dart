@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/providers/navigation_providers.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
 import 'package:weddingmanagementf/features/checklist/presentation/checklist_form_sheet.dart';
 import 'package:weddingmanagementf/features/dowry/presentation/dowry_form_sheet.dart';
 import 'package:weddingmanagementf/features/engagement/presentation/engagement_form_sheet.dart';
@@ -66,6 +67,15 @@ class _PreparationScreenState extends ConsumerState<PreparationScreen>
     }
   }
 
+  static const _tabLabels = [
+    'Vendor',
+    'Checklist',
+    'Lamaran',
+    'Seserahan',
+    'Pengingat',
+    'Tamu',
+  ];
+
   static const _fabLabels = [
     'Vendor',
     'Checklist',
@@ -111,26 +121,51 @@ class _PreparationScreenState extends ConsumerState<PreparationScreen>
                     color: palette.muted)),
           ],
         ),
-        bottom: TabBar(
-          controller: _tab,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          labelColor: Theme.of(context).colorScheme.primary,
-          unselectedLabelColor: palette.muted,
-          indicatorColor: Theme.of(context).colorScheme.primary,
-          indicatorSize: TabBarIndicatorSize.label,
-          labelStyle:
-              const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-          unselectedLabelStyle:
-              const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-          tabs: const [
-            Tab(text: 'Vendor'),
-            Tab(text: 'Checklist'),
-            Tab(text: 'Lamaran'),
-            Tab(text: 'Seserahan'),
-            Tab(text: 'Pengingat'),
-            Tab(text: 'Tamu'),
-          ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(60),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: AnimatedBuilder(
+                animation: _tab,
+                builder: (context, _) {
+                  return Row(
+                    children: List.generate(_tabLabels.length, (i) {
+                      final active = _tab.index == i;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: Semantics(
+                          button: true,
+                          selected: active,
+                          label: _tabLabels[i],
+                          child: NeuContainer(
+                            style: active ? NeuStyle.inset : NeuStyle.extruded,
+                            radius: 12,
+                            distance: active ? 3 : 4,
+                            blur: active ? 6 : 8,
+                            color: active ? palette.softPrimary : palette.base,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 10),
+                            onTap: () => _tab.animateTo(i),
+                            child: Text(
+                              _tabLabels[i],
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight:
+                                    active ? FontWeight.w700 : FontWeight.w500,
+                                color: active ? palette.primary : palette.ink,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  );
+                },
+              ),
+            ),
+          ),
         ),
       ),
       body: Stack(
@@ -158,10 +193,32 @@ class _PreparationScreenState extends ConsumerState<PreparationScreen>
                 child: AnimatedOpacity(
                   opacity: isKeyboardOpen ? 0.0 : 1.0,
                   duration: const Duration(milliseconds: 200),
-                  child: FloatingActionButton.extended(
-                    onPressed: _onAdd,
-                    icon: const Icon(LucideIcons.plus),
-                    label: Text(_fabLabels[_tab.index]),
+                  child: NeuContainer(
+                    style: NeuStyle.extruded,
+                    radius: 18,
+                    color: palette.primary,
+                    distance: 5,
+                    blur: 12,
+                    accentShadow: true,
+                    onTap: _onAdd,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 18, vertical: 14),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(LucideIcons.plus,
+                            size: 20, color: palette.onPrimary),
+                        const SizedBox(width: 6),
+                        Text(
+                          _fabLabels[_tab.index],
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: palette.onPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

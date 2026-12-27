@@ -4,6 +4,10 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_divider.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_progress_bar.dart';
 import 'package:weddingmanagementf/features/budget/presentation/providers/budget_providers.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:weddingmanagementf/features/reports/presentation/providers/report_providers.dart';
@@ -59,13 +63,14 @@ class InstallmentDetailScreen extends ConsumerWidget {
     ref.invalidate(installmentListProvider);
     ref.invalidate(transactionListProvider);
     ref.invalidate(dashboardDataProvider);
-      ref.invalidate(reportDataProvider);
+    ref.invalidate(reportDataProvider);
     ref.invalidate(budgetSummaryProvider);
     ref.invalidate(categorySpendingProvider);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+
     final async = ref.watch(installmentDetailProvider(installmentId));
     return Scaffold(
       appBar: AppBar(
@@ -77,18 +82,23 @@ class InstallmentDetailScreen extends ConsumerWidget {
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      IconButton(
-                        icon: const Icon(LucideIcons.pencil),
+                      NeuIconButton(
+                        icon: LucideIcons.pencil,
                         tooltip: 'Edit cicilan',
                         onPressed: d.summary.installment.status == 'cancelled'
                             ? null
                             : () => showInstallmentFormSheet(context, initial: d),
                       ),
-                      IconButton(
-                        icon: const Icon(LucideIcons.circleX),
+                      const SizedBox(width: 8),
+                      NeuIconButton(
+                        icon: LucideIcons.circleX,
                         tooltip: 'Batalkan cicilan',
-                        onPressed: d.summary.installment.status == 'cancelled' ? null : () => _cancelInstallment(context, ref),
+                        color: AppTheme.error,
+                        onPressed: d.summary.installment.status == 'cancelled'
+                            ? null
+                            : () => _cancelInstallment(context, ref),
                       ),
+                      const SizedBox(width: 8),
                     ],
                   ),
             orElse: () => const SizedBox.shrink(),
@@ -109,7 +119,7 @@ class InstallmentDetailScreen extends ConsumerWidget {
               const Text('Termin', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               ...detail.schedules.map((sw) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.only(bottom: 10),
                     child: _ScheduleTile(
                       sw: sw,
                       onPay: () => showInstallmentPaymentFormSheet(context, installmentId: installmentId, scheduleId: sw.schedule.id!),
@@ -132,29 +142,60 @@ class _HeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppTheme.of(context);
     final pct = (summary.progress * 100).round();
-    return Container(
+    return NeuContainer(
+      radius: 22,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient: LinearGradient(colors: [Theme.of(context).colorScheme.primary, AppTheme.secondary], begin: Alignment.topLeft, end: Alignment.bottomRight),
-      ),
+      accentShadow: true,
+      color: Color.lerp(palette.base, palette.primary, palette.isDark ? 0.30 : 0.16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: Text(summary.installment.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold))),
-              Chip(label: Text(summary.installment.statusLabel), backgroundColor: Colors.white, labelStyle:  TextStyle(color: Theme.of(context).colorScheme.primary), visualDensity: VisualDensity.compact),
+              Expanded(
+                child: Text(
+                  summary.installment.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: palette.ink, fontSize: 18, fontWeight: FontWeight.w800),
+                ),
+              ),
+              const SizedBox(width: 8),
+              NeuContainer(
+                style: NeuStyle.inset,
+                radius: 10,
+                color: palette.softPrimary,
+                distance: 2,
+                blur: 4,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                child: Text(
+                  summary.installment.statusLabel,
+                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: palette.primary),
+                ),
+              ),
             ],
           ),
+          const SizedBox(height: 14),
+          Text('Sisa Tagihan', style: TextStyle(color: palette.muted, fontSize: 12)),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              CurrencyFormatter.format(summary.remaining),
+              style: TextStyle(color: palette.ink, fontSize: 24, fontWeight: FontWeight.w800),
+            ),
+          ),
           const SizedBox(height: 12),
-          const Text('Sisa Tagihan', style: TextStyle(color: Colors.white, fontSize: 12)),
-          Text(CurrencyFormatter.format(summary.remaining), style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 12),
-          ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: summary.progress, minHeight: 8, backgroundColor: Colors.white24, valueColor: const AlwaysStoppedAnimation(Colors.white))),
+          NeuProgressBar(value: summary.progress, height: 8),
           const SizedBox(height: 8),
-          Text('$pct% · Dibayar ${CurrencyFormatter.format(summary.totalPaid)} / ${CurrencyFormatter.format(summary.installment.totalAmount)}', style: const TextStyle(color: Colors.white, fontSize: 12)),
+          Text(
+            '$pct% · Dibayar ${CurrencyFormatter.format(summary.totalPaid)} / ${CurrencyFormatter.format(summary.installment.totalAmount)}',
+            style: TextStyle(color: palette.muted, fontSize: 12),
+          ),
         ],
       ),
     );
@@ -175,63 +216,80 @@ class _ScheduleTile extends StatelessWidget {
     final display = s.displayStatus;
     Color statusColor;
     switch (display) {
-      case 'paid': statusColor = AppTheme.success; break;
-      case 'overdue': statusColor = AppTheme.error; break;
-      case 'partial': statusColor = Theme.of(context).colorScheme.primary; break;
-      default: statusColor = palette.muted;
+      case 'paid':
+        statusColor = AppTheme.success;
+      case 'overdue':
+        statusColor = AppTheme.error;
+      case 'partial':
+        statusColor = palette.primary;
+      default:
+        statusColor = palette.muted;
     }
 
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text('Termin ${s.sequenceNumber}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: palette.ink)),
+    return NeuContainer(
+      radius: 16,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text('Termin ${s.sequenceNumber}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: palette.ink)),
+              ),
+              const SizedBox(width: 8),
+              NeuContainer(
+                style: NeuStyle.inset,
+                radius: 8,
+                color: Color.lerp(palette.base, statusColor, palette.isDark ? 0.25 : 0.14),
+                distance: 2,
+                blur: 4,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                child: Text(s.displayStatusLabel,
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: statusColor)),
+              ),
+              if (canPay && display != 'paid') ...[
                 const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: Color.lerp(statusColor, palette.surface, 0.85),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(s.displayStatusLabel, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: statusColor)),
+                NeuButton(
+                  label: 'Bayar',
+                  variant: NeuButtonVariant.soft,
+                  minHeight: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  onPressed: onPay,
                 ),
-                const Spacer(),
-                if (canPay && display != 'paid')
-                  FilledButton.tonal(
-                    style: FilledButton.styleFrom(visualDensity: VisualDensity.compact, minimumSize: const Size(0, 32)),
-                    onPressed: onPay,
-                    child: const Text('Bayar', style: TextStyle(fontSize: 12)),
-                  ),
               ],
-            ),
-            const SizedBox(height: 8),
-            Text('Jatuh tempo: ${DateFormat('d MMM yyyy', 'id_ID').format(s.dueDate)}', style: TextStyle(fontSize: 11, color: palette.muted)),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(child: _amount('Total', s.amount, palette.ink, palette)),
-                Expanded(child: _amount('Dibayar', sw.totalPaid, AppTheme.success, palette)),
-                Expanded(child: _amount('Sisa', sw.remaining, sw.remaining > 0 ? AppTheme.error : palette.muted, palette)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: sw.progress, minHeight: 6, backgroundColor: palette.line)),
-            if (sw.payments.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Divider(height: 1, color: palette.line),
-              const SizedBox(height: 6),
-              ...sw.payments.map((p) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Row(
-                      children: [
-                        Icon(LucideIcons.banknote, size: 16, color: p.isVoid ? palette.muted : AppTheme.success),
-                        const SizedBox(width: 8),
-                        Expanded(
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text('Jatuh tempo: ${DateFormat('d MMM yyyy', 'id_ID').format(s.dueDate)}',
+              style: TextStyle(fontSize: 11, color: palette.muted)),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(child: _amount('Total', s.amount, palette.ink, palette)),
+              Expanded(child: _amount('Dibayar', sw.totalPaid, AppTheme.success, palette)),
+              Expanded(child: _amount('Sisa', sw.remaining, sw.remaining > 0 ? AppTheme.error : palette.muted, palette)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          NeuProgressBar(value: sw.progress, height: 8),
+          if (sw.payments.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            const NeuDivider(height: 2),
+            const SizedBox(height: 6),
+            ...sw.payments.map((p) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      Icon(LucideIcons.banknote, size: 16, color: p.isVoid ? palette.muted : AppTheme.success),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
                           child: Text(
                             '${CurrencyFormatter.format(p.amount)} · ${DateFormat('d MMM yyyy', 'id_ID').format(p.date)}${p.isVoid ? ' · VOID' : ''}',
                             style: TextStyle(
@@ -241,23 +299,37 @@ class _ScheduleTile extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (!p.isVoid) IconButton(icon: const Icon(LucideIcons.undo2, size: 16, color: AppTheme.error), visualDensity: VisualDensity.compact, onPressed: () => onVoid(p)),
-                      ],
-                    ),
-                  )),
-            ],
+                      ),
+                      if (!p.isVoid)
+                        NeuIconButton(
+                          icon: LucideIcons.undo2,
+                          tooltip: 'Void pembayaran',
+                          color: AppTheme.error,
+                          size: 44,
+                          iconSize: 16,
+                          onPressed: () => onVoid(p),
+                        ),
+                    ],
+                  ),
+                )),
           ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget _amount(String label, int value, Color color, AppPalette palette) {
+  Widget _amount(String label, int value, Color color, NeuPalette palette) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: TextStyle(fontSize: 10, color: palette.muted)),
-        Text(CurrencyFormatter.format(value), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(CurrencyFormatter.format(value),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
+        ),
       ],
     );
   }

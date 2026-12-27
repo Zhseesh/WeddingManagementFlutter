@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/providers/navigation_providers.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
 import 'package:weddingmanagementf/features/budget/presentation/budget_screen.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:weddingmanagementf/features/installments/presentation/installment_form_sheet.dart';
@@ -59,7 +60,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
     ref.listen<int>(financeTabProvider, (previous, next) {
       if (mounted && _tab.index != next) {
         _tab.animateTo(next);
@@ -92,7 +93,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
                 style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
-                    color: palette.muted)),
+                    color: neu.muted)),
           ],
         ),
       ),
@@ -103,21 +104,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
               if (dashboardAsync.hasValue)
                 _FinanceStats(data: dashboardAsync.value!),
               if (dashboardAsync.hasValue) const SizedBox(height: 16),
-              TabBar(
+              NeuTabBar(
                 controller: _tab,
-                labelColor: Theme.of(context).colorScheme.primary,
-                unselectedLabelColor: palette.muted,
-                indicatorColor: Theme.of(context).colorScheme.primary,
-                indicatorSize: TabBarIndicatorSize.label,
-                labelStyle:
-                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-                unselectedLabelStyle: const TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w500),
-                tabs: const [
-                  Tab(text: 'Anggaran'),
-                  Tab(text: 'Transaksi'),
-                  Tab(text: 'Cicilan'),
-                ],
+                tabs: const ['Anggaran', 'Transaksi', 'Cicilan'],
               ),
               Expanded(
                 child: TabBarView(
@@ -158,6 +147,79 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
   }
 }
 
+/// Tab bar Neumorphic: track cekung, pill aktif ditimbulkan di atas track.
+class NeuTabBar extends StatelessWidget {
+  final TabController controller;
+  final List<String> tabs;
+  final EdgeInsetsGeometry? margin;
+
+  const NeuTabBar({
+    super.key,
+    required this.controller,
+    required this.tabs,
+    this.margin,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final neu = AppTheme.of(context);
+    return Padding(
+      padding: margin ?? const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: AnimatedBuilder(
+        animation: controller,
+        builder: (context, _) {
+          return NeuContainer(
+            style: NeuStyle.inset,
+            radius: 14,
+            padding: const EdgeInsets.all(4),
+            distance: 3,
+            blur: 6,
+            child: Row(
+              children: List.generate(tabs.length, (i) {
+                final active = controller.index == i;
+                return Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: active,
+                    label: tabs[i],
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => controller.animateTo(i),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        constraints: const BoxConstraints(minHeight: 40),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: active ? neu.base : Colors.transparent,
+                          borderRadius: BorderRadius.circular(10),
+                          boxShadow: active
+                              ? neu.extrudedShadows(distance: 3, blur: 6)
+                              : null,
+                        ),
+                        child: Text(
+                          tabs[i],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight:
+                                active ? FontWeight.w700 : FontWeight.w500,
+                            color: active ? neu.primary : neu.muted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
 // ============================================================
 // Finance Stats
 // ============================================================
@@ -168,35 +230,35 @@ class _FinanceStats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
     final items = [
       _FinanceStatItem(
         label: 'Anggaran',
         value: CurrencyFormatter.format(data.totalBudget),
         icon: LucideIcons.wallet,
-        color: Theme.of(context).colorScheme.primary,
-        bg: Color.lerp(Theme.of(context).colorScheme.primary, palette.surface, 0.88)!,
+        color: neu.primary,
+        bg: neu.softPrimary,
       ),
       _FinanceStatItem(
         label: 'Pemasukan',
         value: CurrencyFormatter.format(data.totalIncome),
         icon: LucideIcons.arrowDown,
         color: AppTheme.success,
-        bg: Color.lerp(AppTheme.success, palette.surface, 0.88)!,
+        bg: neu.softSuccess,
       ),
       _FinanceStatItem(
         label: 'Pengeluaran',
         value: CurrencyFormatter.format(data.totalPaid),
         icon: LucideIcons.arrowUp,
         color: AppTheme.error,
-        bg: Color.lerp(AppTheme.error, palette.surface, 0.88)!,
+        bg: neu.softError,
       ),
       _FinanceStatItem(
         label: 'Sisa',
         value: CurrencyFormatter.format(data.remainingBudget),
         icon: LucideIcons.piggyBank,
         color: AppTheme.tertiary,
-        bg: Color.lerp(AppTheme.tertiary, palette.surface, 0.88)!,
+        bg: neu.isDark ? const Color(0xFF1B2A44) : const Color(0xFFDCE7FA),
       ),
     ];
 
@@ -204,13 +266,11 @@ class _FinanceStats extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isWide = constraints.maxWidth >= 700;
-          final width = isWide
-              ? (constraints.maxWidth - 12 * 3) / 4
-              : (constraints.maxWidth - 12) / 2;
+          const gap = 12.0;
+          final width = (constraints.maxWidth - gap) / 2;
           return Wrap(
-            spacing: 12,
-            runSpacing: 12,
+            spacing: gap,
+            runSpacing: gap,
             children: items
                 .map((it) =>
                     SizedBox(width: width, child: _FinanceStatCard(item: it)))
@@ -243,29 +303,19 @@ class _FinanceStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppTheme.of(context);
-    return Container(
+    final neu = AppTheme.of(context);
+    return NeuContainer(
+      radius: 16,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: palette.line),
-        boxShadow: [
-          BoxShadow(
-            color: palette.shadow,
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
       child: Row(
         children: [
-          Container(
+          NeuContainer(
+            style: NeuStyle.inset,
+            radius: 12,
             padding: const EdgeInsets.all(9),
-            decoration: BoxDecoration(
-              color: item.bg,
-              borderRadius: BorderRadius.circular(12),
-            ),
+            color: item.bg,
+            distance: 2,
+            blur: 4,
             child: Icon(item.icon, color: item.color, size: 20),
           ),
           const SizedBox(width: 11),
@@ -279,7 +329,7 @@ class _FinanceStatCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11,
-                    color: palette.muted,
+                    color: neu.muted,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -292,7 +342,7 @@ class _FinanceStatCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: palette.ink,
+                      color: neu.ink,
                     ),
                   ),
                 ),
@@ -314,40 +364,45 @@ class _TransactionTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
     final listAsync = ref.watch(transactionListProvider);
     final filter = ref.watch(transactionTypeFilterProvider);
+
+    Widget chip(String label, String? value) {
+      final selected = filter == value;
+      return NeuContainer(
+        style: selected ? NeuStyle.inset : NeuStyle.extruded,
+        radius: 12,
+        onTap: () {
+          ref.read(transactionTypeFilterProvider.notifier).state = value;
+        },
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        color: selected ? neu.softPrimary : neu.base,
+        distance: selected ? 3 : 4,
+        blur: selected ? 6 : 8,
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? neu.primary : neu.ink,
+          ),
+        ),
+      );
+    }
 
     return Column(
       children: [
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Row(
             children: [
-              FilterChip(
-                label: const Text('Semua'),
-                selected: filter == null,
-                onSelected: (_) => ref
-                    .read(transactionTypeFilterProvider.notifier)
-                    .state = null,
-              ),
-              const SizedBox(width: 6),
-              FilterChip(
-                label: const Text('Masuk'),
-                selected: filter == 'income',
-                onSelected: (_) => ref
-                    .read(transactionTypeFilterProvider.notifier)
-                    .state = 'income',
-              ),
-              const SizedBox(width: 6),
-              FilterChip(
-                label: const Text('Keluar'),
-                selected: filter == 'expense',
-                onSelected: (_) => ref
-                    .read(transactionTypeFilterProvider.notifier)
-                    .state = 'expense',
-              ),
+              chip('Semua', null),
+              const SizedBox(width: 8),
+              chip('Masuk', 'income'),
+              const SizedBox(width: 8),
+              chip('Keluar', 'expense'),
             ],
           ),
         ),
@@ -360,7 +415,7 @@ class _TransactionTab extends ConsumerWidget {
                 return Center(
                   child: Text(
                     'Belum ada transaksi.',
-                    style: TextStyle(color: palette.muted),
+                    style: TextStyle(color: neu.muted),
                   ),
                 );
               }
@@ -373,7 +428,7 @@ class _TransactionTab extends ConsumerWidget {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
                   itemCount: items.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (context, i) => _TransactionCard(tx: items[i]),
                 ),
               );
@@ -391,10 +446,10 @@ class _TransactionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
     final isIncome = tx.isIncome;
     final color = isIncome ? AppTheme.success : AppTheme.error;
-    final bgColor = Color.lerp(color, palette.surface, 0.85)!;
+    final bgColor = isIncome ? neu.softSuccess : neu.softError;
     final sign = isIncome ? '+' : '-';
     final title = tx.description?.isNotEmpty == true
         ? tx.description!
@@ -403,65 +458,70 @@ class _TransactionCard extends StatelessWidget {
             : (isIncome ? 'Pemasukan' : 'Pengeluaran'));
     final df = DateFormat('d MMM yyyy', 'id_ID');
 
-    return Card(
-      margin: EdgeInsets.zero,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => context.push('/finance/transaction/${tx.id}'),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: tx.isVoid ? palette.line : bgColor,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  isIncome ? LucideIcons.arrowDown : LucideIcons.arrowUp,
-                  color: tx.isVoid ? palette.muted : color,
-                  size: 20,
-                ),
+    return NeuContainer(
+      radius: 16,
+      onTap: () => context.push('/finance/transaction/${tx.id}'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            NeuContainer(
+              style: NeuStyle.inset,
+              radius: 12,
+              width: 40,
+              height: 40,
+              color: tx.isVoid ? neu.line : bgColor,
+              distance: 2,
+              blur: 4,
+              child: Icon(
+                isIncome ? LucideIcons.arrowDown : LucideIcons.arrowUp,
+                color: tx.isVoid ? neu.muted : color,
+                size: 20,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: tx.isVoid ? palette.muted : palette.ink,
-                        decoration:
-                            tx.isVoid ? TextDecoration.lineThrough : null,
-                      ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: tx.isVoid ? neu.muted : neu.ink,
+                      decoration:
+                          tx.isVoid ? TextDecoration.lineThrough : null,
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${df.format(tx.transactionDate)}${tx.isVoid ? ' · VOID' : ''}',
-                      style: TextStyle(fontSize: 11, color: palette.muted),
-                    ),
-                  ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${df.format(tx.transactionDate)}${tx.isVoid ? ' · VOID' : ''}',
+                    style: TextStyle(fontSize: 11, color: neu.muted),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              flex: 0,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '$sign${CurrencyFormatter.format(tx.amount)}',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: tx.isVoid ? neu.muted : color,
+                    decoration: tx.isVoid ? TextDecoration.lineThrough : null,
+                  ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Text(
-                '$sign${CurrencyFormatter.format(tx.amount)}',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: tx.isVoid ? palette.muted : color,
-                  decoration: tx.isVoid ? TextDecoration.lineThrough : null,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

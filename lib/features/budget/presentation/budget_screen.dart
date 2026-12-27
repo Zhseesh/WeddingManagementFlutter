@@ -3,6 +3,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_progress_bar.dart';
 import 'package:weddingmanagementf/features/budget/data/budget_model.dart';
 import 'package:weddingmanagementf/features/budget/presentation/providers/budget_providers.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
@@ -69,7 +71,7 @@ class BudgetScreen extends ConsumerWidget {
   }
 
   Future<void> _editAllocation(BuildContext context, WidgetRef ref, BudgetCategoryModel cat) async {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
     final ctrl = TextEditingController(text: CurrencyFormatter.format(cat.allocatedAmount).replaceAll('Rp ', ''));
 
     final action = await showModalBottomSheet<String>(
@@ -84,8 +86,9 @@ class BudgetScreen extends ConsumerWidget {
           padding: EdgeInsets.only(bottom: keyboardPadding),
           child: Container(
             decoration: BoxDecoration(
-              color: palette.surface,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+              color: neu.base,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+              boxShadow: [BoxShadow(color: neu.darkShadow, offset: const Offset(0, 6), blurRadius: 18)],
             ),
             padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + safeAreaPadding),
             child: Column(
@@ -96,7 +99,7 @@ class BudgetScreen extends ConsumerWidget {
                     style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: palette.ink)),
+                        color: neu.ink)),
                 const SizedBox(height: 16),
                 TextField(
                   controller: ctrl,
@@ -178,15 +181,16 @@ class BudgetScreen extends ConsumerWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
-        final palette = AppTheme.of(ctx);
+        final neu = AppTheme.of(ctx);
         final keyboardPadding = MediaQuery.viewInsetsOf(ctx).bottom;
         final safeAreaPadding = MediaQuery.paddingOf(ctx).bottom;
         return Padding(
           padding: EdgeInsets.only(bottom: keyboardPadding),
           child: Container(
             decoration: BoxDecoration(
-              color: palette.surface,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+              color: neu.base,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+              boxShadow: [BoxShadow(color: neu.darkShadow, offset: const Offset(0, 6), blurRadius: 18)],
             ),
             padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + safeAreaPadding),
             child: Column(
@@ -197,7 +201,7 @@ class BudgetScreen extends ConsumerWidget {
                     style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: palette.ink)),
+                        color: neu.ink)),
                 const SizedBox(height: 16),
                 TextField(
                   controller: ctrl,
@@ -241,7 +245,7 @@ class BudgetScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
     final budgetAsync = ref.watch(activeBudgetProvider);
     final spendingAsync = ref.watch(categorySpendingProvider);
 
@@ -258,24 +262,50 @@ class BudgetScreen extends ConsumerWidget {
           budgetAsync.maybeWhen(
             data: (b) => b == null
                 ? const SizedBox.shrink()
-                : Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    child: ListTile(
-                      leading: Icon(LucideIcons.wallet,
-                          color: Theme.of(context).colorScheme.primary),
-                      title: Text('Total Anggaran',
-                          style: TextStyle(fontSize: 12, color: palette.muted)),
-                      subtitle: Text(
-                        CurrencyFormatter.format(b.totalAmount),
-                        style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: palette.ink),
-                      ),
-                      trailing: IconButton(
-                        icon: const Icon(LucideIcons.pencil, size: 18),
-                        tooltip: 'Ubah total anggaran',
-                        onPressed: () => _editTotal(context, ref, b),
+                : Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: NeuContainer(
+                      radius: 16,
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      child: Row(
+                        children: [
+                          NeuContainer(
+                            style: NeuStyle.inset,
+                            radius: 12,
+                            padding: const EdgeInsets.all(9),
+                            color: neu.softPrimary,
+                            distance: 2,
+                            blur: 4,
+                            child: Icon(LucideIcons.wallet, color: neu.primary, size: 20),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Total Anggaran',
+                                    style: TextStyle(fontSize: 12, color: neu.muted)),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    CurrencyFormatter.format(b.totalAmount),
+                                    style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w800,
+                                        color: neu.ink),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(LucideIcons.pencil, size: 18),
+                            color: neu.primary,
+                            tooltip: 'Ubah total anggaran',
+                            onPressed: () => _editTotal(context, ref, b),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -287,7 +317,7 @@ class BudgetScreen extends ConsumerWidget {
                   style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: palette.ink)),
+                      color: neu.ink)),
               const Spacer(),
               budgetAsync.maybeWhen(
                 data: (b) => b == null ? const SizedBox.shrink() : TextButton.icon(
@@ -313,14 +343,14 @@ class BudgetScreen extends ConsumerWidget {
                   child: Center(
                     child: Text(
                       'Belum ada kategori.',
-                      style: TextStyle(color: palette.muted),
+                      style: TextStyle(color: neu.muted),
                     ),
                   ),
                 );
               }
               return Column(
                 children: cats.map((c) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: 10),
                   child: _CategoryTile(item: c, onTap: () => _editAllocation(context, ref, c.category)),
                 )).toList(),
               );
@@ -339,64 +369,75 @@ class _CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
     final cat = item.category;
     final color = cat.color != null
         ? Color(int.parse('FF${cat.color!.replaceFirst('#', '')}', radix: 16))
-        : Theme.of(context).colorScheme.primary;
+        : neu.primary;
 
-    return Card(
-      margin: EdgeInsets.zero,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(cat.name,
-                        style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: palette.ink)),
+    return NeuContainer(
+      radius: 16,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(cat.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: neu.ink)),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  flex: 0,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(CurrencyFormatter.format(cat.allocatedAmount),
+                        style: TextStyle(fontSize: 12, color: neu.ink)),
                   ),
-                  Text(CurrencyFormatter.format(cat.allocatedAmount),
-                      style: TextStyle(fontSize: 12, color: palette.ink)),
-                ],
-              ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                    value: item.progress,
-                    minHeight: 6,
-                    backgroundColor: palette.line,
-                    valueColor: AlwaysStoppedAnimation(color)),
-              ),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Text('Terpakai ${CurrencyFormatter.format(item.spent)}',
-                      style: TextStyle(fontSize: 11, color: palette.muted)),
-                  const Spacer(),
-                  Text(
-                    item.remaining >= 0
-                        ? 'Sisa ${CurrencyFormatter.format(item.remaining)}'
-                        : 'Lebih ${CurrencyFormatter.format(-item.remaining)}',
-                    style: TextStyle(
-                        fontSize: 11,
-                        color: item.remaining < 0
-                            ? AppTheme.error
-                            : palette.muted),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            NeuProgressBar(value: item.progress, height: 8, color: color),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: Text('Terpakai ${CurrencyFormatter.format(item.spent)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11, color: neu.muted)),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  flex: 0,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      item.remaining >= 0
+                          ? 'Sisa ${CurrencyFormatter.format(item.remaining)}'
+                          : 'Lebih ${CurrencyFormatter.format(-item.remaining)}',
+                      style: TextStyle(
+                          fontSize: 11,
+                          color: item.remaining < 0
+                              ? AppTheme.error
+                              : neu.muted),
+                    ),
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

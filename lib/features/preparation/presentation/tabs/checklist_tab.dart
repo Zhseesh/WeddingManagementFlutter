@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_progress_bar.dart';
 import 'package:weddingmanagementf/features/checklist/data/checklist_model.dart';
 import 'package:weddingmanagementf/features/checklist/presentation/providers/checklist_providers.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
@@ -49,13 +51,9 @@ class ChecklistTab extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
             children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: palette.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: palette.line),
-                ),
+              NeuContainer(
+                padding: const EdgeInsets.all(14),
+                radius: 16,
                 child: Column(
                   children: [
                     Row(
@@ -70,18 +68,11 @@ class ChecklistTab extends ConsumerWidget {
                             style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: Theme.of(context).colorScheme.primary)),
+                                color: palette.primary)),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: LinearProgressIndicator(
-                        value: done / items.length,
-                        minHeight: 8,
-                        backgroundColor: palette.line,
-                      ),
-                    ),
+                    const SizedBox(height: 10),
+                    NeuProgressBar(value: done / items.length, height: 8),
                   ],
                 ),
               ),
@@ -91,10 +82,10 @@ class ChecklistTab extends ConsumerWidget {
                 final dueText = c.dueDate != null
                     ? DateFormat('d MMM', 'id_ID').format(c.dueDate!)
                     : null;
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: NeuContainer(
+                    radius: 16,
                     onTap: () => showChecklistFormSheet(context, initial: c),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -141,8 +132,11 @@ class ChecklistTab extends ConsumerWidget {
                             ),
                           ),
                           if (c.priorityEnum == ChecklistPriority.high)
-                            const Icon(LucideIcons.flag,
-                                size: 16, color: AppTheme.error),
+                            const Padding(
+                              padding: EdgeInsets.only(right: 8),
+                              child: Icon(LucideIcons.flag,
+                                  size: 16, color: AppTheme.error),
+                            ),
                         ],
                       ),
                     ),

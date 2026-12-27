@@ -8,11 +8,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:package_info_plus/package_info_plus.dart'; 
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/app/theme/theme_provider.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_divider.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_progress_bar.dart';
 import 'package:weddingmanagementf/features/backup/presentation/providers/backup_providers.dart';
 import 'package:weddingmanagementf/features/budget/presentation/providers/budget_providers.dart';
 import 'package:weddingmanagementf/features/checklist/presentation/providers/checklist_providers.dart';
@@ -284,7 +288,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  LinearProgressIndicator(value: value.progress),
+                  NeuProgressBar(value: value.progress ?? 0, height: 8),
                   const SizedBox(height: 8),
                   Text(sizeText.isEmpty ? pct : '$pct ($sizeText)'),
                 ],
@@ -346,34 +350,167 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 
+  static const _accentPresets = [
+    Color(0xFF6546E8),
+    Color(0xFF2F6FED),
+    Color(0xFF0EA5A4),
+    Color(0xFF18B77A),
+    Color(0xFFD98A2B),
+    Color(0xFFE54862),
+    Color(0xFFD9468F),
+    Color(0xFF7C3AED),
+  ];
+
   void _showColorPicker(BuildContext context, WidgetRef ref) {
-    Color selectedColor = ref.read(themeColorProvider);
-    
+    final initial = ref.read(themeColorProvider);
+    Color selectedColor = initial;
+
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Pilih Warna Aksen'),
-        content: SingleChildScrollView(
-          child: ColorPicker(
-            pickerColor: selectedColor,
-            onColorChanged: (color) => selectedColor = color,
-            pickerAreaHeightPercent: 0.7,
-            enableAlpha: false,
-            displayThumbColor: true,
-            paletteType: PaletteType.hsvWithHue,
-            labelTypes: const [],
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
-          FilledButton(
-            onPressed: () {
-              ref.read(themeColorProvider.notifier).setColor(selectedColor);
-              Navigator.pop(ctx);
-            },
-            child: const Text('Simpan'),
-          ),
-        ],
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final previewNeu = NeuPalette.fromSeed(
+            Theme.of(ctx).brightness,
+            selectedColor,
+          );
+          return AlertDialog(
+            title: const Text('Pilih Warna Aksen'),
+            contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Pratinjau mini: kartu terangkat, pill dan tombol ikut aksen.
+                  NeuContainer(
+                    style: NeuStyle.inset,
+                    radius: 16,
+                    distance: 3,
+                    blur: 6,
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        NeuContainer(
+                          style: NeuStyle.inset,
+                          radius: 12,
+                          width: 40,
+                          height: 40,
+                          color: previewNeu.softPrimary,
+                          distance: 2,
+                          blur: 4,
+                          child: Icon(Icons.palette, color: previewNeu.primary, size: 20),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Pratinjau aksen',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: previewNeu.ink,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Row(
+                                children: [
+                                  Container(
+                                    width: 40,
+                                    height: 16,
+                                    decoration: BoxDecoration(
+                                      color: previewNeu.softPrimary,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    width: 40,
+                                    height: 16,
+                                    decoration: BoxDecoration(
+                                      color: previewNeu.primary,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: _accentPresets.map((c) {
+                      final active = c.toARGB32() == selectedColor.toARGB32();
+                      return Semantics(
+                        button: true,
+                        selected: active,
+                        label: 'Preset warna',
+                        child: GestureDetector(
+                          onTap: () {
+                            setDialogState(() => selectedColor = c);
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 150),
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: c,
+                              shape: BoxShape.circle,
+                              border: active
+                                  ? Border.all(color: previewNeu.ink, width: 2)
+                                  : null,
+                            ),
+                            child: active
+                                ? Icon(Icons.check,
+                                    size: 16, color: NeuPalette.contrast(c, Colors.white) >= 3 ? Colors.white : const Color(0xFF17183D))
+                                : null,
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 12),
+                  NeuContainer(
+                    style: NeuStyle.inset,
+                    radius: 14,
+                    distance: 3,
+                    blur: 6,
+                    padding: const EdgeInsets.all(4),
+                    child: ColorPicker(
+                      pickerColor: selectedColor,
+                      onColorChanged: (color) =>
+                          setDialogState(() => selectedColor = color),
+                      pickerAreaHeightPercent: 0.55,
+                      enableAlpha: false,
+                      displayThumbColor: true,
+                      paletteType: PaletteType.hsvWithHue,
+                      labelTypes: const [],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Batal'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  ref.read(themeColorProvider.notifier).setColor(selectedColor);
+                  Navigator.pop(ctx);
+                },
+                child: const Text('Simpan'),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -405,7 +542,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 profile: profile,
                 onEdit: () => context.push('/profile/edit', extra: profile),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               _SettingsCard(
                 onBackup: () => _backup(context, ref),
                 onRestore: () => _restore(context, ref),
@@ -443,36 +580,31 @@ class _ProfileCard extends StatelessWidget {
     final engagementText = profile.engagementDate != null ? df.format(profile.engagementDate!) : 'Belum diatur';
     final locationText = (profile.weddingLocation?.isNotEmpty ?? false) ? profile.weddingLocation! : 'Belum diatur';
 
-    return Container(
+    return NeuContainer(
+      radius: 20,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: palette.line),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: 54,
-                height: 54,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: palette.softPrimary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(Icons.favorite, color: Theme.of(context).colorScheme.primary, size: 26),
-                ),
+              NeuContainer(
+                style: NeuStyle.inset,
+                radius: 28,
+                width: 56,
+                height: 56,
+                color: palette.softPrimary,
+                distance: 3,
+                blur: 6,
+                child: Icon(Icons.favorite, color: palette.primary, size: 26),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text(
                       '${profile.partnerOne} & ${profile.partnerTwo}',
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: palette.ink),
@@ -480,48 +612,34 @@ class _ProfileCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 6),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: palette.softSuccess,
-                          borderRadius: const BorderRadius.all(Radius.circular(20)),
-                        ),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                          child: Text(
-                            'Profil aktif',
-                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppTheme.success),
-                          ),
-                        ),
+                    NeuContainer(
+                      style: NeuStyle.inset,
+                      radius: 20,
+                      color: palette.softSuccess,
+                      distance: 2,
+                      blur: 4,
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      child: const Text(
+                        'Profil aktif',
+                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppTheme.success),
                       ),
                     ),
                   ],
                 ),
               ),
-              TextButton(
+              const SizedBox(width: 8),
+              NeuButton(
+                label: 'Edit',
+                icon: Icons.edit,
+                variant: NeuButtonVariant.soft,
+                minHeight: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 onPressed: onEdit,
-                style: TextButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.primary,
-                  backgroundColor: palette.softPrimary,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.edit, size: 14),
-                    SizedBox(width: 4),
-                    Text('Edit', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                  ],
-                ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          Divider(height: 1, color: palette.line),
+          const NeuDivider(height: 2),
           const SizedBox(height: 12),
           _infoRow('Tanggal pernikahan', weddingText, palette),
           const SizedBox(height: 10),
@@ -533,7 +651,7 @@ class _ProfileCard extends StatelessWidget {
     );
   }
 
-  Widget _infoRow(String label, String value, AppPalette palette) {
+  Widget _infoRow(String label, String value, NeuPalette palette) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -541,6 +659,7 @@ class _ProfileCard extends StatelessWidget {
           flex: 2,
           child: Text(label, style: TextStyle(fontSize: 12, color: palette.muted, fontWeight: FontWeight.w500)),
         ),
+        const SizedBox(width: 8),
         Expanded(
           flex: 3,
           child: Text(
@@ -580,17 +699,13 @@ class _SettingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppTheme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: palette.line),
-      ),
+    return NeuContainer(
+      radius: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 12, bottom: 4),
+            padding: const EdgeInsets.only(top: 10, bottom: 4),
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text('Pengaturan & Data', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: palette.ink)),
@@ -604,7 +719,7 @@ class _SettingsCard extends StatelessWidget {
             palette: palette,
             context: context,
           ),
-          Divider(height: 1, color: palette.line),
+          const NeuDivider(height: 2),
           _row(
             title: 'Backup data',
             subtitle: 'Simpan semua data sebagai JSON',
@@ -613,7 +728,7 @@ class _SettingsCard extends StatelessWidget {
             palette: palette,
             context: context,
           ),
-          Divider(height: 1, color: palette.line),
+          const NeuDivider(height: 2),
           _row(
             title: 'Restore data',
             subtitle: 'Pulihkan dari file JSON',
@@ -622,7 +737,7 @@ class _SettingsCard extends StatelessWidget {
             palette: palette,
             context: context,
           ),
-          Divider(height: 1, color: palette.line),
+          const NeuDivider(height: 2),
           _row(
             title: 'Pengingat',
             subtitle: 'Jadwal dan notifikasi persiapan',
@@ -631,7 +746,7 @@ class _SettingsCard extends StatelessWidget {
             palette: palette,
             context: context,
           ),
-          Divider(height: 1, color: palette.line),
+          const NeuDivider(height: 2),
           _row(
             title: 'Tentang aplikasi',
             subtitle: 'Wedding Management v$appVersion',
@@ -654,8 +769,8 @@ class _SettingsCard extends StatelessWidget {
     required VoidCallback onAction,
     String? trailingPill,
     VoidCallback? onTrailingTap,
-    required AppPalette palette,
-    required BuildContext context, 
+    required NeuPalette palette,
+    required BuildContext context,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -673,33 +788,33 @@ class _SettingsCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           if (trailingPill != null)
-            InkWell(
-              onTap: onTrailingTap,
-              borderRadius: BorderRadius.circular(20),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
+            Semantics(
+              button: true,
+              label: trailingPill,
+              child: GestureDetector(
+                onTap: onTrailingTap,
+                behavior: HitTestBehavior.opaque,
+                child: NeuContainer(
+                  style: NeuStyle.inset,
+                  radius: 20,
                   color: palette.softPrimary,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  trailingPill,
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary),
+                  distance: 2,
+                  blur: 4,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Text(
+                    trailingPill,
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: palette.primary),
+                  ),
                 ),
               ),
             )
           else
-            TextButton(
+            NeuButton(
+              label: actionLabel,
+              variant: NeuButtonVariant.soft,
+              minHeight: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               onPressed: onAction,
-              style: TextButton.styleFrom(
-                foregroundColor: Theme.of(context).colorScheme.primary,
-                backgroundColor: palette.softPrimary,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-              child: Text(actionLabel, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
             ),
         ],
       ),

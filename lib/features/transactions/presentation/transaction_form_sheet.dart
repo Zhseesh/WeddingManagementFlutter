@@ -106,6 +106,7 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppTheme.of(context);
     final categoriesAsync = ref.watch(budgetCategoriesProvider);
 
     return FormSheetScaffold(
@@ -162,17 +163,23 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
             ),
             const SizedBox(height: 4),
             categoriesAsync.when(
-              loading: () => const LinearProgressIndicator(),
+              loading: () => const Center(
+                child: SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
               error: (e, _) => Text('Error: $e'),
               data: (cats) => DropdownButtonFormField<int?>(
                 initialValue: _categoryId,
                 borderRadius: BorderRadius.circular(16),
-                dropdownColor: AppTheme.of(context).surface,
+                dropdownColor: palette.base,
                 decoration: const InputDecoration(labelText: 'Kategori (opsional)'),
                 items: [
                   const DropdownMenuItem<int?>(
                     value: null,
-                    child: Text('— Tanpa kategori —'),
+                    child: Text('Tanpa kategori'),
                   ),
                   ...cats.map(
                     (c) => DropdownMenuItem<int?>(
@@ -194,7 +201,7 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
             DropdownButtonFormField<String>(
               initialValue: _paymentMethod,
               borderRadius: BorderRadius.circular(16),
-              dropdownColor: AppTheme.of(context).surface,
+              dropdownColor: palette.base,
               decoration: const InputDecoration(labelText: 'Metode'),
               items: _methods
                   .map((m) => DropdownMenuItem(value: m, child: Text(m)))

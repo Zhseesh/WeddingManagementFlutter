@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
 import 'package:weddingmanagementf/features/budget/presentation/providers/budget_providers.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:weddingmanagementf/features/reports/presentation/providers/report_providers.dart';
@@ -92,7 +93,7 @@ class _InstallmentPaymentFormSheetState
     final schedule = ref.read(scheduleByIdProvider(widget.scheduleId)).asData?.value;
     final paid = ref.read(schedulePaidProvider(widget.scheduleId)).asData?.value ?? 0;
     if (schedule == null) return;
-    
+
     if (amount > (schedule.amount - paid)) {
       final ok = await showDialog<bool>(
         context: context,
@@ -171,16 +172,22 @@ class _InstallmentPaymentFormSheetState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
+                NeuContainer(
+                  style: NeuStyle.inset,
+                  radius: 12,
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: palette.softBg, borderRadius: BorderRadius.circular(12)),
                   child: Column(
                     children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text('Sisa Tagihan', style: TextStyle(fontSize: 12, color: palette.muted)),
-                          Text(CurrencyFormatter.format(remaining), style: TextStyle(fontWeight: FontWeight.bold, color: palette.ink)),
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(CurrencyFormatter.format(remaining), style: TextStyle(fontWeight: FontWeight.bold, color: palette.ink)),
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -218,22 +225,28 @@ class _InstallmentPaymentFormSheetState
                 DropdownButtonFormField<String>(
                   initialValue: _method,
                   borderRadius: BorderRadius.circular(16),
-                  dropdownColor: AppTheme.of(context).surface,
+                  dropdownColor: palette.base,
                   decoration: const InputDecoration(labelText: 'Metode'),
                   items: _methods.map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
                   onChanged: (v) => setState(() => _method = v ?? 'Transfer'),
                 ),
                 const SizedBox(height: 12),
                 catsAsync.when(
-                  loading: () => const LinearProgressIndicator(),
+                  loading: () => const Center(
+                    child: SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
                   error: (e, _) => Text('Error: $e'),
                   data: (cats) => DropdownButtonFormField<int?>(
                     initialValue: _categoryId,
                     borderRadius: BorderRadius.circular(16),
-                    dropdownColor: AppTheme.of(context).surface,
+                    dropdownColor: palette.base,
                     decoration: const InputDecoration(labelText: 'Kategori (opsional)'),
                     items: [
-                      const DropdownMenuItem<int?>(value: null, child: Text('— Tanpa kategori —')),
+                      const DropdownMenuItem<int?>(value: null, child: Text('Tanpa kategori')),
                       ...cats.map((c) => DropdownMenuItem<int?>(value: c.id, child: Text(c.name))),
                     ],
                     onChanged: (v) => setState(() => _categoryId = v),

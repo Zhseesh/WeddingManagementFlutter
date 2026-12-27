@@ -8,6 +8,9 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:weddingmanagementf/app/app_init.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_divider.dart';
 import 'package:weddingmanagementf/features/backup/presentation/providers/backup_providers.dart';
 import 'package:weddingmanagementf/features/wedding_profile/data/wedding_profile_model.dart';
 import 'package:weddingmanagementf/features/wedding_profile/presentation/providers/wedding_profile_providers.dart';
@@ -201,18 +204,22 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
               ),
               const SizedBox(height: 12),
-              Card(
+              NeuContainer(
+                radius: 18,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
                 child: Column(
                   children: [
                     ListTile(
+                      contentPadding: EdgeInsets.zero,
                       leading: const Icon(LucideIcons.calendar),
                       title: const Text('Tanggal Pernikahan'),
                       subtitle: Text(_formatDate(_weddingDate)),
                       trailing: const Icon(LucideIcons.chevronRight),
                       onTap: () => _pickDate(isWedding: true),
                     ),
-                    const Divider(height: 1),
+                    const NeuDivider(height: 2),
                     ListTile(
+                      contentPadding: EdgeInsets.zero,
                       leading: const Icon(LucideIcons.heart),
                       title: const Text('Tanggal Lamaran (Opsional)'),
                       subtitle: Text(_formatDate(_engagementDate)),
@@ -244,17 +251,20 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
               const SizedBox(height: 8),
               Text('Kategori anggaran dan checklist umum akan otomatis dibuat dan bisa kamu ubah nanti.', style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 32),
-              ElevatedButton(
+              NeuButton(
+                label: _submitting ? 'Menyimpan...' : 'Simpan & Lanjut',
+                icon: _submitting ? null : LucideIcons.check,
+                variant: NeuButtonVariant.primary,
+                expand: true,
                 onPressed: _submitting ? null : _submit,
-                child: _submitting
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('Simpan & Lanjut'),
               ),
               const SizedBox(height: 12),
-              OutlinedButton.icon(
+              NeuButton(
+                label: 'Import JSON',
+                icon: LucideIcons.upload,
+                variant: NeuButtonVariant.surface,
+                expand: true,
                 onPressed: _submitting ? null : _importJson,
-                icon: const Icon(LucideIcons.upload),
-                label: const Text('Import JSON'),
               ),
             ],
           ),

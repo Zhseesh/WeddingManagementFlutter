@@ -5,6 +5,10 @@ import 'package:intl/intl.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/providers/navigation_providers.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_divider.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_progress_bar.dart';
 import 'package:weddingmanagementf/features/dashboard/data/dashboard_data.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:weddingmanagementf/features/transactions/data/transaction_model.dart';
@@ -14,7 +18,7 @@ class DashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
     final async = ref.watch(dashboardDataProvider);
 
     return Scaffold(
@@ -29,7 +33,7 @@ class DashboardScreen extends ConsumerWidget {
                 style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
-                    color: palette.muted)),
+                    color: neu.muted)),
           ],
         ),
       ),
@@ -109,7 +113,7 @@ class _HeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
     final days = data.daysToWedding;
     final isPast = days < 0;
     final isToday = days == 0;
@@ -118,83 +122,94 @@ class _HeroCard extends StatelessWidget {
         ? df.format(data.profile.weddingDate!)
         : 'Tanggal belum diatur';
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
+    return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
+        // Gradient aksen lembut: membedakan kartu utama dari kartu ringkasan.
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.lerp(Theme.of(context).colorScheme.primary, palette.surface, 0.88)!,
-            Color.lerp(Theme.of(context).colorScheme.primary, palette.surface, 0.94)!,
-            palette.surface,
+            Color.lerp(neu.base, neu.primary, neu.isDark ? 0.30 : 0.18)!,
+            Color.lerp(neu.base, neu.primary, neu.isDark ? 0.14 : 0.08)!,
+            neu.base,
           ],
         ),
-        border: Border.all(
-            color: Color.lerp(Theme.of(context).colorScheme.primary, palette.surface, 0.75)!),
+        boxShadow: neu.extrudedShadows(distance: 6, blur: 14, accent: neu.primary),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  isPast
-                      ? 'SELAMAT MENEMPUH HIDUP BARU'
-                      : isToday
-                          ? 'HARI BAHAGIA TELAH TIBA'
-                          : 'MENUJU HARI BAHAGIA',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: palette.muted,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                if (!isPast && !isToday) ...[
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    '$days',
+                    isPast
+                        ? 'SELAMAT MENEMPUH HIDUP BARU'
+                        : isToday
+                            ? 'HARI BAHAGIA TELAH TIBA'
+                            : 'MENUJU HARI BAHAGIA',
                     style: TextStyle(
-                      fontSize: 36,
-                      fontWeight: FontWeight.w800,
-                      color: Theme.of(context).colorScheme.primary,
-                      height: 1.1,
-                    ),
-                  ),
-                  Text(
-                    'Hari lagi menuju pernikahan',
-                    style: TextStyle(
-                      fontSize: 15,
+                      fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: palette.ink,
+                      color: neu.muted,
+                      letterSpacing: 1.2,
                     ),
                   ),
-                ] else
+                  const SizedBox(height: 6),
+                  if (!isPast && !isToday) ...[
+                    Text(
+                      '$days',
+                      style: TextStyle(
+                        fontSize: 36,
+                        fontWeight: FontWeight.w800,
+                        color: neu.primary,
+                        height: 1.1,
+                      ),
+                    ),
+                    Text(
+                      'Hari lagi menuju pernikahan',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: neu.ink,
+                      ),
+                    ),
+                  ] else
+                    Text(
+                      isPast ? 'Selamat!' : 'Hari ini!',
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        color: neu.primary,
+                      ),
+                    ),
+                  const SizedBox(height: 6),
                   Text(
-                    isPast ? 'Selamat!' : 'Hari ini!',
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
+                    '${data.profile.partnerOne} & ${data.profile.partnerTwo} · $dateText',
+                    style: TextStyle(fontSize: 12, color: neu.muted),
                   ),
-                const SizedBox(height: 6),
-                Text(
-                  '${data.profile.partnerOne} & ${data.profile.partnerTwo} · $dateText',
-                  style: TextStyle(fontSize: 12, color: palette.muted),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          Icon(
-            LucideIcons.heart,
-            size: 56,
-            color: Color.lerp(Theme.of(context).colorScheme.primary, palette.surface, 0.55),
-          ),
-        ],
+            // Lingkaran cekung sebagai jangkar ikon hati.
+            NeuContainer(
+              style: NeuStyle.inset,
+              radius: 36,
+              width: 72,
+              height: 72,
+              padding: const EdgeInsets.all(12),
+              color: Color.lerp(neu.base, neu.primary, neu.isDark ? 0.22 : 0.12),
+              child: Icon(
+                LucideIcons.heart,
+                size: 34,
+                color: neu.primary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -210,48 +225,46 @@ class _StatsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
     final percent = data.budgetPercent;
     final items = [
       _StatItem(
         label: 'Total Anggaran',
         value: CurrencyFormatter.format(data.totalBudget),
         icon: LucideIcons.wallet,
-        color: Theme.of(context).colorScheme.primary,
-        bg: Color.lerp(Theme.of(context).colorScheme.primary, palette.surface, 0.88)!,
+        color: neu.primary,
+        bg: neu.softPrimary,
       ),
       _StatItem(
         label: 'Total Terbayar',
         value: CurrencyFormatter.format(data.totalPaid),
         icon: LucideIcons.circleCheck,
         color: AppTheme.success,
-        bg: Color.lerp(AppTheme.success, palette.surface, 0.88)!,
+        bg: neu.softSuccess,
       ),
       _StatItem(
         label: 'Sisa Anggaran',
         value: CurrencyFormatter.format(data.remainingBudget),
         icon: LucideIcons.piggyBank,
         color: AppTheme.tertiary,
-        bg: Color.lerp(AppTheme.tertiary, palette.surface, 0.88)!,
+        bg: neu.isDark ? const Color(0xFF1B2A44) : const Color(0xFFDCE7FA),
       ),
       _StatItem(
         label: 'Progres Anggaran',
         value: '${percent.toStringAsFixed(1)}%',
         icon: LucideIcons.trendingUp,
         color: AppTheme.warning,
-        bg: Color.lerp(AppTheme.warning, palette.surface, 0.88)!,
+        bg: neu.softWarning,
       ),
     ];
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 700;
-        final width = isWide
-            ? (constraints.maxWidth - 12 * 3) / 4
-            : (constraints.maxWidth - 12) / 2;
+        const gap = 12.0;
+        final width = (constraints.maxWidth - gap) / 2;
         return Wrap(
-          spacing: 12,
-          runSpacing: 12,
+          spacing: gap,
+          runSpacing: gap,
           children: items
               .map((it) => SizedBox(
                     width: width,
@@ -285,29 +298,19 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppTheme.of(context);
-    return Container(
+    final neu = AppTheme.of(context);
+    return NeuContainer(
+      radius: 16,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: palette.line),
-        boxShadow: [
-          BoxShadow(
-            color: palette.shadow,
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
       child: Row(
         children: [
-          Container(
+          NeuContainer(
+            style: NeuStyle.inset,
+            radius: 12,
             padding: const EdgeInsets.all(9),
-            decoration: BoxDecoration(
-              color: item.bg,
-              borderRadius: BorderRadius.circular(12),
-            ),
+            color: item.bg,
+            distance: 2,
+            blur: 4,
             child: Icon(item.icon, color: item.color, size: 20),
           ),
           const SizedBox(width: 11),
@@ -321,7 +324,7 @@ class _StatCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11,
-                    color: palette.muted,
+                    color: neu.muted,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -334,7 +337,7 @@ class _StatCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: palette.ink,
+                      color: neu.ink,
                     ),
                   ),
                 ),
@@ -364,7 +367,7 @@ class _SectionHead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
     return Row(
       children: [
         Expanded(
@@ -373,7 +376,7 @@ class _SectionHead extends StatelessWidget {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: palette.ink,
+              color: neu.ink,
             ),
           ),
         ),
@@ -381,14 +384,12 @@ class _SectionHead extends StatelessWidget {
           TextButton(
             onPressed: onAction,
             style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.primary,
-              backgroundColor:
-                  Color.lerp(Theme.of(context).colorScheme.primary, palette.surface, 0.9),
+              foregroundColor: neu.primary,
+              backgroundColor: neu.softPrimary,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              minimumSize: const Size(44, 44),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
               textStyle: const TextStyle(
                 fontSize: 12,
@@ -422,71 +423,69 @@ class _CategoryList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
     if (categories.isEmpty) {
-      return Container(
+      return NeuContainer(
+        radius: 18,
         padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: palette.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: palette.line),
-        ),
         child: Center(
           child: Text(
             'Belum ada kategori anggaran.',
-            style: TextStyle(fontSize: 12, color: palette.muted),
+            style: TextStyle(fontSize: 12, color: neu.muted),
           ),
         ),
       );
     }
-    return Container(
+    return NeuContainer(
+      radius: 18,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: palette.line),
-      ),
       child: Column(
-        children: categories.map((c) {
-          final color = _parseHex(c.colorHex, Theme.of(context).colorScheme.primary);
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+        children: categories.asMap().entries.map((entry) {
+          final index = entry.key;
+          final c = entry.value;
+          final color = _parseHex(c.colorHex, neu.primary);
+          return Column(
+            children: [
+              if (index > 0) const NeuDivider(height: 14),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        c.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: palette.ink,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            c.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: neu.ink,
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          flex: 0,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Text(
+                              '${CurrencyFormatter.format(c.spent)} / ${CurrencyFormatter.format(c.budget)}',
+                              style: TextStyle(fontSize: 11, color: neu.muted),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      '${CurrencyFormatter.format(c.spent)} / ${CurrencyFormatter.format(c.budget)}',
-                      style: TextStyle(fontSize: 11, color: palette.muted),
-                    ),
+                    const SizedBox(height: 8),
+                    NeuProgressBar(value: c.progress, height: 8, color: color),
                   ],
                 ),
-                const SizedBox(height: 6),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: LinearProgressIndicator(
-                    value: c.progress,
-                    minHeight: 8,
-                    backgroundColor: palette.line,
-                    valueColor: AlwaysStoppedAnimation(color),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           );
         }).toList(),
       ),
@@ -504,51 +503,49 @@ class _RecentTransactionsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
     if (items.isEmpty) {
-      return Container(
+      return NeuContainer(
+        radius: 18,
         padding: const EdgeInsets.all(28),
-        decoration: BoxDecoration(
-          color: palette.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: palette.line),
-        ),
         child: Column(
           children: [
-            Icon(LucideIcons.receipt, size: 40, color: palette.muted),
-            const SizedBox(height: 8),
+            NeuContainer(
+              style: NeuStyle.inset,
+              radius: 28,
+              width: 56,
+              height: 56,
+              child: Icon(LucideIcons.receipt, size: 26, color: neu.muted),
+            ),
+            const SizedBox(height: 10),
             Text(
               'Belum ada transaksi',
-              style: TextStyle(fontSize: 13, color: palette.ink),
+              style: TextStyle(fontSize: 13, color: neu.ink),
             ),
             const SizedBox(height: 2),
             Text(
               'Tekan + Transaksi untuk mulai mencatat',
-              style: TextStyle(fontSize: 11, color: palette.muted),
+              style: TextStyle(fontSize: 11, color: neu.muted),
             ),
           ],
         ),
       );
     }
-    return Container(
+    return NeuContainer(
+      radius: 18,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: palette.line),
-      ),
       child: Column(
         children: items.asMap().entries.map((entry) {
           final tx = entry.value;
           final isLast = entry.key == items.length - 1;
-          return Container(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(
-              border: isLast
-                  ? null
-                  : Border(bottom: BorderSide(color: palette.line, width: 1)),
-            ),
-            child: _RecentTile(tx: tx),
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: _RecentTile(tx: tx),
+              ),
+              if (!isLast) const NeuDivider(height: 2),
+            ],
           );
         }).toList(),
       ),
@@ -562,10 +559,10 @@ class _RecentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
     final isIncome = tx.isIncome;
     final color = isIncome ? AppTheme.success : AppTheme.error;
-    final bgColor = Color.lerp(color, palette.surface, 0.85)!;
+    final bgColor = isIncome ? neu.softSuccess : neu.softError;
     final sign = isIncome ? '+' : '-';
     final title = tx.description?.isNotEmpty == true
         ? tx.description!
@@ -576,13 +573,14 @@ class _RecentTile extends StatelessWidget {
 
     return Row(
       children: [
-        Container(
+        NeuContainer(
+          style: NeuStyle.inset,
+          radius: 11,
           width: 36,
           height: 36,
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(11),
-          ),
+          color: bgColor,
+          distance: 2,
+          blur: 4,
           child: Icon(
             isIncome ? LucideIcons.arrowDown : LucideIcons.arrowUp,
             color: color,
@@ -601,24 +599,31 @@ class _RecentTile extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: palette.ink,
+                  color: neu.ink,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 df.format(tx.transactionDate),
-                style: TextStyle(fontSize: 11, color: palette.muted),
+                style: TextStyle(fontSize: 11, color: neu.muted),
               ),
             ],
           ),
         ),
         const SizedBox(width: 8),
-        Text(
-          '$sign${CurrencyFormatter.format(tx.amount)}',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w800,
-            color: color,
+        Flexible(
+          flex: 0,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Text(
+              '$sign${CurrencyFormatter.format(tx.amount)}',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: color,
+              ),
+            ),
           ),
         ),
       ],
@@ -635,61 +640,61 @@ class _QuickActionsGrid extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
 
     final actions = [
       _QuickAction(
-        label: 'Vendor', 
-        icon: LucideIcons.store, 
-        color: Theme.of(context).colorScheme.primary,
-        bgColor: Color.lerp(Theme.of(context).colorScheme.primary, palette.surface, 0.88)!,
+        label: 'Vendor',
+        icon: LucideIcons.store,
+        color: neu.primary,
+        bgColor: neu.softPrimary,
         onTap: () => _goToTab(ref, mainTab: 1, prepSubTab: 0),
       ),
       _QuickAction(
-        label: 'Lamaran', 
-        icon: LucideIcons.gem, // Ikon permata/berlian
-        color: const Color(0xFFE91E63),
-        bgColor: Color.lerp(const Color(0xFFE91E63), palette.surface, 0.88)!,
+        label: 'Lamaran',
+        icon: LucideIcons.gem,
+        color: AppTheme.secondary,
+        bgColor: neu.isDark ? const Color(0xFF2A2342) : const Color(0xFFE9E1FB),
         onTap: () => _goToTab(ref, mainTab: 1, prepSubTab: 2),
       ),
       _QuickAction(
-        label: 'Seserahan', 
-        icon: LucideIcons.gift, 
+        label: 'Seserahan',
+        icon: LucideIcons.gift,
         color: AppTheme.warning,
-        bgColor: Color.lerp(AppTheme.warning, palette.surface, 0.88)!,
+        bgColor: neu.softWarning,
         onTap: () => _goToTab(ref, mainTab: 1, prepSubTab: 3),
       ),
       _QuickAction(
-        label: 'Transaksi', 
-        icon: LucideIcons.receipt, 
+        label: 'Transaksi',
+        icon: LucideIcons.receipt,
         color: AppTheme.tertiary,
-        bgColor: Color.lerp(AppTheme.tertiary, palette.surface, 0.88)!,
+        bgColor: neu.isDark ? const Color(0xFF1B2A44) : const Color(0xFFDCE7FA),
         onTap: () => _goToTab(ref, mainTab: 2, financeSubTab: 1),
       ),
       _QuickAction(
-        label: 'Cicilan', 
-        icon: LucideIcons.calendarCheck, 
+        label: 'Cicilan',
+        icon: LucideIcons.calendarCheck,
         color: AppTheme.success,
-        bgColor: Color.lerp(AppTheme.success, palette.surface, 0.88)!,
+        bgColor: neu.softSuccess,
         onTap: () => _goToTab(ref, mainTab: 2, financeSubTab: 2),
       ),
       _QuickAction(
-        label: 'Checklist', 
-        icon: LucideIcons.listChecks, 
-        color: const Color(0xFF00BCD4),
-        bgColor: Color.lerp(const Color(0xFF00BCD4), palette.surface, 0.88)!,
+        label: 'Checklist',
+        icon: LucideIcons.listChecks,
+        color: AppTheme.error,
+        bgColor: neu.softError,
         onTap: () => _goToTab(ref, mainTab: 1, prepSubTab: 1),
       ),
     ];
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 700;
-        final columns = isWide ? 6 : 3;
-        final width = (constraints.maxWidth - (columns - 1) * 8) / columns;
+        const columns = 3;
+        const gap = 10.0;
+        final width = (constraints.maxWidth - (columns - 1) * gap) / columns;
         return Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: gap,
+          runSpacing: gap,
           children: actions
               .map((a) => SizedBox(width: width, child: _QuickActionButton(action: a)))
               .toList(),
@@ -701,17 +706,17 @@ class _QuickActionsGrid extends ConsumerWidget {
 
 class _QuickAction {
   final String label;
-  final IconData icon; 
-  final Color color;   
-  final Color bgColor; 
+  final IconData icon;
+  final Color color;
+  final Color bgColor;
   final VoidCallback onTap;
-  
+
   const _QuickAction({
-    required this.label, 
-    required this.icon, 
+    required this.label,
+    required this.icon,
     required this.color,
     required this.bgColor,
-    required this.onTap
+    required this.onTap,
   });
 }
 
@@ -721,40 +726,35 @@ class _QuickActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppTheme.of(context);
-    return Material(
-      color: palette.surface,
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15),
-          side: BorderSide(color: palette.line)),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(15),
-        onTap: action.onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
-          child: Column(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: action.bgColor,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(action.icon, size: 20, color: action.color),
+    final neu = AppTheme.of(context);
+    return NeuContainer(
+      radius: 16,
+      onTap: action.onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+        child: Column(
+          children: [
+            NeuContainer(
+              style: NeuStyle.inset,
+              radius: 20,
+              padding: const EdgeInsets.all(8),
+              color: action.bgColor,
+              distance: 2,
+              blur: 4,
+              child: Icon(action.icon, size: 20, color: action.color),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              action.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: neu.ink,
               ),
-              const SizedBox(height: 8),
-              Text(
-                action.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: palette.ink,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -770,14 +770,14 @@ class _EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Text(
           'Profil pernikahan belum dibuat. Restart aplikasi untuk setup.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: palette.muted),
+          style: TextStyle(color: neu.muted),
         ),
       ),
     );
@@ -791,7 +791,7 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -805,19 +805,20 @@ class _ErrorView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: palette.ink,
+                color: neu.ink,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: palette.muted),
+              style: TextStyle(fontSize: 12, color: neu.muted),
             ),
             const SizedBox(height: 16),
-            ElevatedButton(
+            NeuButton(
+              label: 'Coba Lagi',
+              icon: LucideIcons.refreshCw,
               onPressed: onRetry,
-              child: const Text('Coba Lagi'),
             ),
           ],
         ),

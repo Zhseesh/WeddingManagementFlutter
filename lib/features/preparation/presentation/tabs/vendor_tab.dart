@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_progress_bar.dart';
 import 'package:weddingmanagementf/features/vendors/data/vendor_model.dart';
 import 'package:weddingmanagementf/features/vendors/presentation/providers/vendor_providers.dart';
 
@@ -45,26 +47,19 @@ class _VendorTabState extends ConsumerState<VendorTab> {
         ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           child: Row(
             children: [
-              FilterChip(
-                label: const Text('Semua'),
-                selected: filter == null,
-                onSelected: (_) =>
-                    ref.read(vendorStatusFilterProvider.notifier).state = null,
-              ),
-              const SizedBox(width: 6),
+              _chip(context, 'Semua', filter == null, () {
+                ref.read(vendorStatusFilterProvider.notifier).state = null;
+              }),
+              const SizedBox(width: 8),
               ...VendorStatus.values.map(
                 (s) => Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: FilterChip(
-                    label: Text(s.label),
-                    selected: filter == s,
-                    onSelected: (_) => ref
-                        .read(vendorStatusFilterProvider.notifier)
-                        .state = s,
-                  ),
+                  padding: const EdgeInsets.only(right: 8),
+                  child: _chip(context, s.label, filter == s, () {
+                    ref.read(vendorStatusFilterProvider.notifier).state = s;
+                  }),
                 ),
               ),
             ],
@@ -113,67 +108,55 @@ class _VendorTabState extends ConsumerState<VendorTab> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
                   itemCount: filtered.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (_, i) {
                     final item = filtered[i];
-                    return Card(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(16),
-                        onTap: () =>
-                            context.push('/preparation/vendor/${item.vendor.id}'),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      item.vendor.name,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: palette.ink,
-                                      ),
+                    return NeuContainer(
+                      radius: 16,
+                      onTap: () =>
+                          context.push('/preparation/vendor/${item.vendor.id}'),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    item.vendor.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: palette.ink,
                                     ),
                                   ),
-                                  Chip(
-                                    label: Text(item.vendor.statusEnum.label),
-                                    visualDensity: VisualDensity.compact,
-                                    labelStyle: const TextStyle(fontSize: 10),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  _amount('Harga', item.vendor.agreedPrice,
-                                      palette.ink, palette),
-                                  _amount('Dibayar', item.totalPaid,
-                                      AppTheme.tertiary, palette),
-                                  _amount(
-                                      'Sisa',
-                                      item.remaining,
-                                      item.remaining > 0
-                                          ? AppTheme.error
-                                          : palette.muted,
-                                      palette),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(6),
-                                child: LinearProgressIndicator(
-                                  value: item.progress,
-                                  minHeight: 6,
-                                  backgroundColor: palette.line,
                                 ),
-                              ),
-                            ],
-                          ),
+                                const SizedBox(width: 8),
+                                _pill(context, item.vendor.statusEnum.label),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                _amount('Harga', item.vendor.agreedPrice,
+                                    palette.ink, palette),
+                                _amount('Dibayar', item.totalPaid,
+                                    AppTheme.tertiary, palette),
+                                _amount(
+                                    'Sisa',
+                                    item.remaining,
+                                    item.remaining > 0
+                                        ? AppTheme.error
+                                        : palette.muted,
+                                    palette),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            NeuProgressBar(value: item.progress, height: 8),
+                          ],
                         ),
                       ),
                     );
@@ -187,17 +170,64 @@ class _VendorTabState extends ConsumerState<VendorTab> {
     );
   }
 
-  Widget _amount(String label, int value, Color color, AppPalette palette) {
+  Widget _chip(
+      BuildContext context, String label, bool selected, VoidCallback onTap) {
+    final palette = AppTheme.of(context);
+    return NeuContainer(
+      style: selected ? NeuStyle.inset : NeuStyle.extruded,
+      radius: 12,
+      color: selected ? palette.softPrimary : palette.base,
+      distance: selected ? 3 : 4,
+      blur: selected ? 6 : 8,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      onTap: onTap,
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          color: selected ? palette.primary : palette.ink,
+        ),
+      ),
+    );
+  }
+
+  Widget _pill(BuildContext context, String label) {
+    final palette = AppTheme.of(context);
+    return NeuContainer(
+      style: NeuStyle.inset,
+      radius: 10,
+      color: palette.softPrimary,
+      distance: 2,
+      blur: 4,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          color: palette.primary,
+        ),
+      ),
+    );
+  }
+
+  Widget _amount(String label, int value, Color color, NeuPalette palette) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label,
               style: TextStyle(fontSize: 10, color: palette.muted)),
-          Text(
-            CurrencyFormatter.format(value),
-            style: TextStyle(
-                fontSize: 12, fontWeight: FontWeight.w700, color: color),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              CurrencyFormatter.format(value),
+              style: TextStyle(
+                  fontSize: 12, fontWeight: FontWeight.w700, color: color),
+            ),
           ),
         ],
       ),

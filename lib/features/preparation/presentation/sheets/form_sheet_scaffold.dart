@@ -1,6 +1,9 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_divider.dart';
 
 class FormSheetScaffold extends StatelessWidget {
   final String title;
@@ -22,7 +25,7 @@ class FormSheetScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppTheme.of(context);
+    final neu = AppTheme.of(context);
     final mediaQuery = MediaQuery.of(context);
     final keyboardInset = mediaQuery.viewInsets.bottom;
     final screenHeight = mediaQuery.size.height;
@@ -36,14 +39,39 @@ class FormSheetScaffold extends StatelessWidget {
       child: Container(
         constraints: BoxConstraints(maxHeight: maxSheetHeight),
         decoration: BoxDecoration(
-          color: palette.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          color: neu.base,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+          boxShadow: [
+            BoxShadow(
+              color: neu.lightShadow,
+              offset: const Offset(0, -4),
+              blurRadius: 12,
+            ),
+            BoxShadow(
+              color: neu.darkShadow,
+              offset: const Offset(0, 6),
+              blurRadius: 18,
+            ),
+          ],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Handle cekung sebagai penanda sheet bisa ditarik.
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
+              padding: const EdgeInsets.only(top: 10),
+              child: NeuContainer(
+                style: NeuStyle.inset,
+                radius: 3,
+                width: 44,
+                height: 5,
+                distance: 2,
+                blur: 4,
+                color: neu.line,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
               child: Row(
                 children: [
                   Expanded(
@@ -52,32 +80,34 @@ class FormSheetScaffold extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: palette.ink,
+                        color: neu.ink,
                       ),
                     ),
                   ),
                   if (onDelete != null)
-                    IconButton(
-                      icon: const Icon(LucideIcons.trash2, color: AppTheme.error),
+                    NeuIconButton(
+                      icon: LucideIcons.trash2,
                       tooltip: 'Hapus',
+                      color: AppTheme.error,
                       onPressed: onDelete,
                     ),
-                  IconButton(
-                    icon: const Icon(LucideIcons.x),
-                    color: palette.ink,
+                  const SizedBox(width: 8),
+                  NeuIconButton(
+                    icon: LucideIcons.x,
+                    tooltip: 'Tutup',
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
               ),
             ),
-            Divider(height: 1, color: palette.line),
+            const NeuDivider(height: 2, indent: 16, endIndent: 16),
             Flexible(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
                 child: child,
               ),
             ),
-            Divider(height: 1, color: palette.line),
+            const NeuDivider(height: 2, indent: 16, endIndent: 16),
             SafeArea(
               top: false,
               child: Padding(
@@ -85,33 +115,21 @@ class FormSheetScaffold extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton(
+                      child: NeuButton(
+                        label: 'Batal',
+                        variant: NeuButtonVariant.surface,
+                        expand: true,
                         onPressed: () => Navigator.pop(context),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 46),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          side: BorderSide(color: palette.line),
-                          foregroundColor: palette.ink,
-                        ),
-                        child: const Text('Batal'),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 10),
                     Expanded(
-                      child: ElevatedButton(
+                      child: NeuButton(
+                        label: saving ? 'Menyimpan...' : saveLabel,
+                        variant: NeuButtonVariant.primary,
+                        expand: true,
+                        icon: saving ? null : LucideIcons.check,
                         onPressed: saving ? null : onSave,
-                        child: saving
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Text(saveLabel),
                       ),
                     ),
                   ],

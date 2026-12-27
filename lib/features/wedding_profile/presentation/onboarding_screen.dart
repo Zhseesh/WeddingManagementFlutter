@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:go_router/go_router.dart';
+import 'package:weddingmanagementf/app/theme/app_theme.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -55,7 +58,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final palette = AppTheme.of(context);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -82,18 +85,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(page.icon, size: 120, color: scheme.primary),
+                        NeuContainer(
+                          style: NeuStyle.inset,
+                          radius: 52,
+                          width: 104,
+                          height: 104,
+                          color: palette.softPrimary,
+                          distance: 4,
+                          blur: 8,
+                          child: Icon(page.icon, size: 48, color: palette.primary),
+                        ),
                         const SizedBox(height: 32),
                         Text(
                           page.title,
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.headlineSmall,
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 16),
                         Text(
                           page.description,
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyLarge,
+                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: palette.muted),
                         ),
                       ],
                     ),
@@ -116,15 +128,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         height: 8,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(4),
-                          color: active ? scheme.primary : scheme.outlineVariant,
+                          color: active ? palette.primary : palette.line,
                         ),
                       );
                     }),
                   ),
                   const SizedBox(height: 24),
-                  ElevatedButton(
+                  NeuButton(
+                    label: _currentPage == _pages.length - 1 ? 'Mulai' : 'Lanjut',
+                    variant: NeuButtonVariant.primary,
+                    expand: true,
                     onPressed: _next,
-                    child: Text(_currentPage == _pages.length - 1 ? 'Mulai' : 'Lanjut'),
                   ),
                 ],
               ),
