@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_dropdown.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_text_field.dart';
 import 'package:weddingmanagementf/features/dowry/data/dowry_model.dart';
 import 'package:weddingmanagementf/features/dowry/presentation/providers/dowry_providers.dart';
 import 'package:weddingmanagementf/features/preparation/presentation/sheets/form_sheet_scaffold.dart';
@@ -160,24 +163,32 @@ class _DowryFormSheetState extends ConsumerState<_DowryFormSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextFormField(
+            NeuTextFormField(
               controller: _nameCtrl,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(hintText: 'Nama Item'),
+              decoration: const InputDecoration(
+                hintText: 'Nama Item',
+                prefixIcon: Icon(LucideIcons.gift),
+              ),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _categoryCtrl,
-              decoration:
-                  const InputDecoration(hintText: 'Kategori (opsional)'),
+              decoration: const InputDecoration(
+                hintText: 'Kategori (opsional)',
+                prefixIcon: Icon(LucideIcons.tag),
+              ),
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _qtyCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(hintText: 'Jumlah'),
+              decoration: const InputDecoration(
+                hintText: 'Jumlah',
+                prefixIcon: Icon(LucideIcons.hash),
+              ),
               validator: (v) {
                 final n = int.tryParse(v?.trim() ?? '');
                 if (n == null || n <= 0) return 'Harus > 0';
@@ -185,29 +196,34 @@ class _DowryFormSheetState extends ConsumerState<_DowryFormSheet> {
               },
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _estCtrl,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
                 hintText: 'Harga Estimasi (opsional)',
                 prefixText: 'Rp ',
+                prefixIcon: Icon(LucideIcons.wallet),
               ),
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _actualCtrl,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
                 hintText: 'Harga Aktual (opsional)',
                 prefixText: 'Rp ',
+                prefixIcon: Icon(LucideIcons.banknote),
               ),
             ),
             const SizedBox(height: 12),
-            DropdownButtonFormField<DowryStatus>(
-              initialValue: _status,
+            NeuDropdownField<DowryStatus>(
+              value: _status,
               borderRadius: BorderRadius.circular(16),
               dropdownColor: AppTheme.of(context).surface,
-              decoration: const InputDecoration(hintText: 'Status'),
+              decoration: const InputDecoration(
+                hintText: 'Status',
+                prefixIcon: Icon(LucideIcons.circleDot),
+              ),
               items: DowryStatus.values
                   .map((s) => DropdownMenuItem(value: s, child: Text(s.label)))
                   .toList(),
@@ -216,11 +232,14 @@ class _DowryFormSheetState extends ConsumerState<_DowryFormSheet> {
               },
             ),
             const SizedBox(height: 8),
-            TextFormField(
+            NeuTextFormField(
               controller: _notesCtrl,
-              maxLines: 2,
-              decoration:
-                  const InputDecoration(hintText: 'Catatan (opsional)'),
+              minLines: 3,
+              maxLines: null,
+              decoration: const InputDecoration(
+                hintText: 'Catatan (opsional)',
+                prefixIcon: Icon(LucideIcons.notebookPen),
+              ),
             ),
           ],
         ),

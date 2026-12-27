@@ -9,8 +9,8 @@ import 'package:intl/intl.dart';
 import 'package:weddingmanagementf/app/app_init.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
-import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
-import 'package:weddingmanagementf/core/widgets/neu/neu_divider.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_picker_field.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_text_field.dart';
 import 'package:weddingmanagementf/features/backup/presentation/providers/backup_providers.dart';
 import 'package:weddingmanagementf/features/wedding_profile/data/wedding_profile_model.dart';
 import 'package:weddingmanagementf/features/wedding_profile/presentation/providers/wedding_profile_providers.dart';
@@ -189,47 +189,35 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
             children: [
               Text('Data Pernikahan', style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 16),
-              TextFormField(
+              NeuTextFormField(
                 controller: _partnerOneCtrl,
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(hintText: 'Nama Calon Pengantin 1', prefixIcon: Icon(LucideIcons.user)),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
               ),
               const SizedBox(height: 12),
-              TextFormField(
+              NeuTextFormField(
                 controller: _partnerTwoCtrl,
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(hintText: 'Nama Calon Pengantin 2', prefixIcon: Icon(LucideIcons.user)),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
               ),
               const SizedBox(height: 12),
-              NeuContainer(
-                radius: 18,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                child: Column(
-                  children: [
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(LucideIcons.calendar),
-                      title: const Text('Tanggal Pernikahan'),
-                      subtitle: Text(_formatDate(_weddingDate)),
-                      trailing: const Icon(LucideIcons.chevronRight),
-                      onTap: () => _pickDate(isWedding: true),
-                    ),
-                    const NeuDivider(height: 2),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(LucideIcons.heart),
-                      title: const Text('Tanggal Lamaran (Opsional)'),
-                      subtitle: Text(_formatDate(_engagementDate)),
-                      trailing: const Icon(LucideIcons.chevronRight),
-                      onTap: () => _pickDate(isWedding: false),
-                    ),
-                  ],
-                ),
+              NeuPickerField(
+                label: 'Tanggal Pernikahan',
+                value: _formatDate(_weddingDate),
+                leadingIcon: LucideIcons.calendar,
+                onTap: () => _pickDate(isWedding: true),
               ),
               const SizedBox(height: 12),
-              TextFormField(
+              NeuPickerField(
+                label: 'Tanggal Lamaran (Opsional)',
+                value: _formatDate(_engagementDate),
+                leadingIcon: LucideIcons.heart,
+                onTap: () => _pickDate(isWedding: false),
+              ),
+              const SizedBox(height: 12),
+              NeuTextFormField(
                 controller: _locationCtrl,
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(hintText: 'Lokasi Pernikahan (Opsional)', prefixIcon: Icon(LucideIcons.mapPin)),
@@ -237,7 +225,7 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
               const SizedBox(height: 24),
               Text('Anggaran', style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 16),
-              TextFormField(
+              NeuTextFormField(
                 controller: _budgetCtrl,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(hintText: 'Total Anggaran Awal', prefixText: 'Rp ', prefixIcon: Icon(LucideIcons.wallet)),

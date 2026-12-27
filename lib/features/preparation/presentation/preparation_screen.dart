@@ -122,47 +122,53 @@ class _PreparationScreenState extends ConsumerState<PreparationScreen>
           ],
         ),
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(66),
+          preferredSize: const Size.fromHeight(72),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              child: AnimatedBuilder(
-                animation: _tab,
-                builder: (context, _) {
-                  return Row(
-                    children: List.generate(_tabLabels.length, (i) {
-                      final active = _tab.index == i;
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: Semantics(
-                          button: true,
-                          selected: active,
-                          label: _tabLabels[i],
-                          child: NeuContainer(
-                            style: active ? NeuStyle.inset : NeuStyle.extruded,
-                            radius: 12,
-                            distance: active ? 2 : 3,
-                            blur: active ? 4 : 6,
-                            color: active ? palette.softPrimary : palette.base,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 10),
-                            onTap: () => _tab.animateTo(i),
-                            child: Text(
-                              _tabLabels[i],
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight:
-                                    active ? FontWeight.w700 : FontWeight.w500,
-                                color: active ? palette.primary : palette.ink,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                child: AnimatedBuilder(
+                  animation: _tab,
+                  builder: (context, _) {
+                    return Row(
+                      children: List.generate(_tabLabels.length, (i) {
+                        final active = _tab.index == i;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Semantics(
+                            button: true,
+                            selected: active,
+                            label: _tabLabels[i],
+                            child: NeuContainer(
+                              style:
+                                  active ? NeuStyle.inset : NeuStyle.extruded,
+                              radius: 12,
+                              distance: active ? 2 : 3,
+                              blur: active ? 4 : 6,
+                              color: active ? palette.softPrimary : palette.base,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 10),
+                              onTap: () => _tab.animateTo(i),
+                              child: Text(
+                                _tabLabels[i],
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: active
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color:
+                                      active ? palette.primary : palette.ink,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      );
-                    }),
-                  );
-                },
+                        );
+                      }),
+                    );
+                  },
+                ),
               ),
             ),
           ),

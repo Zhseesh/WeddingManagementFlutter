@@ -7,7 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart'; // 👈 Tambahan import Lucide
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_checkbox.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_progress_bar.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_text_field.dart';
 import 'package:weddingmanagementf/features/guests/data/guest_model.dart';
 import 'package:weddingmanagementf/features/guests/presentation/guest_form_sheet.dart';
 import 'package:weddingmanagementf/features/guests/presentation/providers/guest_providers.dart';
@@ -73,7 +75,7 @@ class _GuestTabState extends ConsumerState<GuestTab> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 4),
-          child: TextField(
+          child: NeuTextField(
             controller: _searchCtrl,
             onChanged: (v) => ref.read(guestSearchQueryProvider.notifier).state = v,
             decoration: const InputDecoration(
@@ -164,8 +166,9 @@ class _GuestTabState extends ConsumerState<GuestTab> {
                                 horizontal: 8, vertical: 4),
                             child: Row(
                               children: [
-                                Checkbox(
+                                NeuCheckbox(
                                   value: guest.isInvited,
+                                  semanticLabel: 'Undang ${guest.name}',
                                   onChanged: (_) => _toggle(ref, guest),
                                 ),
                                 NeuContainer(

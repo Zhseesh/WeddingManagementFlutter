@@ -6,6 +6,7 @@ import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_progress_bar.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_text_field.dart';
 import 'package:weddingmanagementf/features/budget/data/budget_model.dart';
 import 'package:weddingmanagementf/features/budget/presentation/providers/budget_providers.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
@@ -29,16 +30,23 @@ class BudgetScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextFormField(
+              NeuTextFormField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(hintText: 'Nama'),
+                decoration: const InputDecoration(
+                  hintText: 'Nama',
+                  prefixIcon: Icon(LucideIcons.tag),
+                ),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib' : null,
               ),
               const SizedBox(height: 8),
-              TextFormField(
+              NeuTextFormField(
                 controller: allocCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(hintText: 'Alokasi', prefixText: 'Rp '),
+                decoration: const InputDecoration(
+                  hintText: 'Alokasi',
+                  prefixText: 'Rp ',
+                  prefixIcon: Icon(LucideIcons.wallet),
+                ),
               ),
             ],
           ),
@@ -105,11 +113,15 @@ class BudgetScreen extends ConsumerWidget {
                         fontWeight: FontWeight.w700,
                         color: neu.ink)),
                 const SizedBox(height: 16),
-                TextField(
+                NeuTextField(
                   controller: ctrl,
                   keyboardType: TextInputType.number,
                   autofocus: true,
-                  decoration: const InputDecoration(hintText: 'Alokasi', prefixText: 'Rp '),
+                  decoration: const InputDecoration(
+                    hintText: 'Alokasi',
+                    prefixText: 'Rp ',
+                    prefixIcon: Icon(LucideIcons.wallet),
+                  ),
                 ),
                 const SizedBox(height: 24),
                 Row(
@@ -210,12 +222,15 @@ class BudgetScreen extends ConsumerWidget {
                         fontWeight: FontWeight.w700,
                         color: neu.ink)),
                 const SizedBox(height: 16),
-                TextField(
+                NeuTextField(
                   controller: ctrl,
                   keyboardType: TextInputType.number,
                   autofocus: true,
                   decoration: const InputDecoration(
-                      hintText: 'Total Anggaran', prefixText: 'Rp '),
+                    hintText: 'Total Anggaran',
+                    prefixText: 'Rp ',
+                    prefixIcon: Icon(LucideIcons.wallet),
+                  ),
                 ),
                 const SizedBox(height: 24),
                 NeuButton(

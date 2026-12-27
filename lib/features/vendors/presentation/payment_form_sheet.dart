@@ -5,6 +5,9 @@ import 'package:intl/intl.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_dropdown.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_picker_field.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_text_field.dart';
 import 'package:weddingmanagementf/features/budget/presentation/providers/budget_providers.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:weddingmanagementf/features/reports/presentation/providers/report_providers.dart';
@@ -139,10 +142,14 @@ class _PaymentFormSheetState extends ConsumerState<_PaymentFormSheet> {
               ),
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _amountCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(hintText: 'Nominal Pembayaran', prefixText: 'Rp '),
+              decoration: const InputDecoration(
+                hintText: 'Nominal Pembayaran',
+                prefixText: 'Rp ',
+                prefixIcon: Icon(LucideIcons.banknote),
+              ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return 'Wajib diisi';
                 if (CurrencyFormatter.parse(v) <= 0) return 'Harus > Rp0';
@@ -150,20 +157,21 @@ class _PaymentFormSheetState extends ConsumerState<_PaymentFormSheet> {
               },
             ),
             const SizedBox(height: 12),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(LucideIcons.calendar),
-              title: const Text('Tanggal'),
-              subtitle: Text(DateFormat('d MMMM yyyy', 'id_ID').format(_date)),
-              trailing: const Icon(LucideIcons.chevronRight),
+            NeuPickerField(
+              label: 'Tanggal',
+              value: DateFormat('d MMMM yyyy', 'id_ID').format(_date),
+              leadingIcon: LucideIcons.calendar,
               onTap: _pickDate,
             ),
-            const SizedBox(height: 4),
-            DropdownButtonFormField<String>(
-              initialValue: _method,
+            const SizedBox(height: 12),
+            NeuDropdownField<String>(
+              value: _method,
               borderRadius: BorderRadius.circular(16),
               dropdownColor: palette.base,
-              decoration: const InputDecoration(hintText: 'Metode'),
+              decoration: const InputDecoration(
+                hintText: 'Metode',
+                prefixIcon: Icon(LucideIcons.creditCard),
+              ),
               items: _methods.map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
               onChanged: (v) => setState(() => _method = v ?? 'Transfer'),
             ),
@@ -177,11 +185,14 @@ class _PaymentFormSheetState extends ConsumerState<_PaymentFormSheet> {
                 ),
               ),
               error: (e, _) => Text('Error: $e'),
-              data: (cats) => DropdownButtonFormField<int?>(
-                initialValue: _categoryId,
+              data: (cats) => NeuDropdownField<int?>(
+                value: _categoryId,
                 borderRadius: BorderRadius.circular(16),
                 dropdownColor: palette.base,
-                decoration: const InputDecoration(hintText: 'Kategori Anggaran (opsional)'),
+                decoration: const InputDecoration(
+                  hintText: 'Kategori Anggaran (opsional)',
+                  prefixIcon: Icon(LucideIcons.tag),
+                ),
                 items: [
                   const DropdownMenuItem<int?>(value: null, child: Text('Tanpa kategori')),
                   ...cats.map((c) => DropdownMenuItem<int?>(value: c.id, child: Text(c.name))),
@@ -190,10 +201,14 @@ class _PaymentFormSheetState extends ConsumerState<_PaymentFormSheet> {
               ),
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _descCtrl,
-              maxLines: 2,
-              decoration: const InputDecoration(hintText: 'Catatan (opsional)'),
+              minLines: 3,
+              maxLines: null,
+              decoration: const InputDecoration(
+                hintText: 'Catatan (opsional)',
+                prefixIcon: Icon(LucideIcons.notebookPen),
+              ),
             ),
           ],
         ),

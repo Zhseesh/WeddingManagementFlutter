@@ -7,6 +7,8 @@ import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_divider.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_picker_field.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_text_field.dart';
 import 'package:weddingmanagementf/features/installments/data/installment_model.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:weddingmanagementf/features/installments/presentation/providers/installment_providers.dart';
@@ -198,16 +200,23 @@ class _InstallmentFormSheetState extends ConsumerState<_InstallmentFormSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextFormField(
+            NeuTextFormField(
               controller: _nameCtrl,
-              decoration: const InputDecoration(hintText: 'Nama Tagihan'),
+              decoration: const InputDecoration(
+                hintText: 'Nama Tagihan',
+                prefixIcon: Icon(LucideIcons.receipt),
+              ),
               validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _totalCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(hintText: 'Total Tagihan', prefixText: 'Rp '),
+              decoration: const InputDecoration(
+                hintText: 'Total Tagihan',
+                prefixText: 'Rp ',
+                prefixIcon: Icon(LucideIcons.wallet),
+              ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return 'Wajib diisi';
                 if (CurrencyFormatter.parse(v) <= 0) return 'Harus > Rp0';
@@ -215,12 +224,10 @@ class _InstallmentFormSheetState extends ConsumerState<_InstallmentFormSheet> {
               },
             ),
             const SizedBox(height: 8),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(LucideIcons.calendar),
-              title: const Text('Tanggal Mulai'),
-              subtitle: Text(DateFormat('d MMMM yyyy', 'id_ID').format(_startDate)),
-              trailing: const Icon(LucideIcons.chevronRight),
+            NeuPickerField(
+              label: 'Tanggal Mulai',
+              value: DateFormat('d MMMM yyyy', 'id_ID').format(_startDate),
+              leadingIcon: LucideIcons.calendar,
               onTap: _pickStartDate,
             ),
             const SizedBox(height: 12),
@@ -321,7 +328,11 @@ class _ScheduleCard extends StatelessWidget {
               ],
             ),
             const NeuDivider(height: 2),
-            InkWell(
+            NeuPickerField(
+              label: 'Jatuh tempo',
+              value: DateFormat('d MMM yyyy', 'id_ID').format(draft.dueDate),
+              leadingIcon: LucideIcons.calendar,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               onTap: () async {
                 final picked = await showDatePicker(
                   context: context,
@@ -333,22 +344,18 @@ class _ScheduleCard extends StatelessWidget {
                   onDateChanged(DateTime(picked.year, picked.month, picked.day));
                 }
               },
-              child: Row(
-                children: [
-                  const Icon(LucideIcons.calendar, size: 16),
-                  const SizedBox(width: 8),
-                  Text(DateFormat('d MMM yyyy', 'id_ID').format(draft.dueDate), style: const TextStyle(fontSize: 13)),
-                  const Spacer(),
-                  const Icon(LucideIcons.chevronRight, size: 16),
-                ],
-              ),
             ),
             const SizedBox(height: 8),
-            TextFormField(
+            NeuTextFormField(
               controller: draft.amountCtrl,
               keyboardType: TextInputType.number,
               onChanged: (_) => onAmountChanged(),
-              decoration: const InputDecoration(hintText: 'Nominal', prefixText: 'Rp ', isDense: true),
+              decoration: const InputDecoration(
+                hintText: 'Nominal',
+                prefixText: 'Rp ',
+                prefixIcon: Icon(LucideIcons.banknote),
+                isDense: true,
+              ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return 'Wajib diisi';
                 if (CurrencyFormatter.parse(v) <= 0) return 'Harus > Rp0';

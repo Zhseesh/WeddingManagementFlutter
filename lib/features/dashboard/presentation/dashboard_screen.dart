@@ -73,7 +73,7 @@ class _DashboardContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
       children: [
         _HeroCard(data: data),
         const SizedBox(height: 16),
@@ -126,8 +126,8 @@ class _HeroCard extends StatelessWidget {
       style: NeuStyle.extruded,
       radius: 22,
       color: neu.base,
-      distance: 5,
-      blur: 12,
+      distance: 4,
+      blur: 8,
       padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
       child: Row(
           children: [

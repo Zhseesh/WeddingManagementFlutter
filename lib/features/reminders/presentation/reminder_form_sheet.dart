@@ -1,5 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_picker_field.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_switch.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -172,41 +175,43 @@ class _ReminderFormSheetState extends ConsumerState<_ReminderFormSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextFormField(
+            NeuTextFormField(
               controller: _titleCtrl,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(hintText: 'Judul Pengingat'),
+              decoration: const InputDecoration(
+                hintText: 'Judul Pengingat',
+                prefixIcon: Icon(LucideIcons.bell),
+              ),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _descCtrl,
-              maxLines: 2,
-              decoration:
-                  const InputDecoration(hintText: 'Deskripsi (opsional)'),
+              minLines: 3,
+              maxLines: null,
+              decoration: const InputDecoration(
+                hintText: 'Deskripsi (opsional)',
+                prefixIcon: Icon(LucideIcons.notebookPen),
+              ),
             ),
             const SizedBox(height: 12),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(LucideIcons.calendar),
-              title: const Text('Tanggal'),
-              subtitle: Text(
-                  DateFormat('d MMMM yyyy', 'id_ID').format(_date)),
-              trailing: const Icon(LucideIcons.chevronRight),
+            NeuPickerField(
+              label: 'Tanggal',
+              value: DateFormat('d MMMM yyyy', 'id_ID').format(_date),
+              leadingIcon: LucideIcons.calendar,
               onTap: _pickDate,
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(LucideIcons.clock),
-              title: const Text('Jam'),
-              subtitle: Text(DateFormat('HH:mm').format(_date)),
-              trailing: const Icon(LucideIcons.chevronRight),
+            const SizedBox(height: 12),
+            NeuPickerField(
+              label: 'Jam',
+              value: DateFormat('HH:mm').format(_date),
+              leadingIcon: LucideIcons.clock,
               onTap: _pickTime,
             ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Aktifkan Notifikasi'),
+            const SizedBox(height: 12),
+            NeuSwitchTile(
+              title: 'Aktifkan Notifikasi',
               value: _isEnabled,
               onChanged: (v) => setState(() => _isEnabled = v),
             ),

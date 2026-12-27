@@ -12,6 +12,7 @@ import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_divider.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_dropdown.dart';
 import 'package:weddingmanagementf/features/budget/presentation/providers/budget_providers.dart';
 import 'package:weddingmanagementf/features/reports/data/report_models.dart';
 import 'package:weddingmanagementf/features/reports/domain/csv_exporter.dart';
@@ -182,10 +183,8 @@ class _FilterSection extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    DropdownButtonFormField<int?>(
-                      initialValue: filter.categoryId,
-                      isDense: true,
-                      isExpanded: true,
+                    NeuDropdownField<int?>(
+                      value: filter.categoryId,
                       borderRadius: BorderRadius.circular(12),
                       dropdownColor: neu.base,
                       decoration: const InputDecoration(
@@ -219,10 +218,8 @@ class _FilterSection extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    DropdownButtonFormField<String?>(
-                      initialValue: filter.type,
-                      isDense: true,
-                      isExpanded: true,
+                    NeuDropdownField<String?>(
+                      value: filter.type,
                       borderRadius: BorderRadius.circular(12),
                       dropdownColor: neu.base,
                       decoration: const InputDecoration(

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_checkbox.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_progress_bar.dart';
 import 'package:weddingmanagementf/features/checklist/data/checklist_model.dart';
@@ -92,8 +93,9 @@ class ChecklistTab extends ConsumerWidget {
                           horizontal: 8, vertical: 4),
                       child: Row(
                         children: [
-                          Checkbox(
+                          NeuCheckbox(
                             value: c.isCompleted,
+                            semanticLabel: 'Selesaikan ${c.title}',
                             onChanged: (_) => _toggle(ref, c),
                           ),
                           Expanded(

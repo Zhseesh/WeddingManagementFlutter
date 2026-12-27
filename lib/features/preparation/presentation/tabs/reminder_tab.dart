@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_checkbox.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
 import 'package:weddingmanagementf/features/reminders/data/reminder_model.dart';
 import 'package:weddingmanagementf/features/reminders/presentation/providers/reminder_providers.dart';
@@ -56,8 +57,9 @@ class ReminderTab extends ConsumerWidget {
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   child: Row(
                     children: [
-                      Checkbox(
+                      NeuCheckbox(
                         value: item.isCompleted,
+                        semanticLabel: 'Selesaikan ${item.title}',
                         onChanged: (_) => _toggle(ref, item),
                       ),
                       Expanded(

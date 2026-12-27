@@ -4,6 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_dropdown.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_picker_field.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_segmented_control.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_text_field.dart';
 import 'package:weddingmanagementf/features/budget/presentation/providers/budget_providers.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:weddingmanagementf/features/reports/presentation/providers/report_providers.dart';
@@ -119,33 +123,30 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(
-                    value: 'expense',
-                    icon: Icon(LucideIcons.arrowUp, size: 16),
-                    label: Text('Pengeluaran', style: TextStyle(fontSize: 13)),
-                  ),
-                  ButtonSegment(
-                    value: 'income',
-                    icon: Icon(LucideIcons.arrowDown, size: 16),
-                    label: Text('Pemasukan', style: TextStyle(fontSize: 13)),
-                  ),
-                ],
-                selected: {_type},
-                expandedInsets: EdgeInsets.zero,
-                onSelectionChanged: (s) => setState(() => _type = s.first),
-              ),
+            NeuSegmentedControl<String>(
+              segments: const [
+                NeuSegment(
+                  value: 'expense',
+                  icon: LucideIcons.arrowUp,
+                  label: 'Pengeluaran',
+                ),
+                NeuSegment(
+                  value: 'income',
+                  icon: LucideIcons.arrowDown,
+                  label: 'Pemasukan',
+                ),
+              ],
+              selected: _type,
+              onChanged: (v) => setState(() => _type = v),
             ),
             const SizedBox(height: 16),
-            TextFormField(
+            NeuTextFormField(
               controller: _amountCtrl,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
                 hintText: 'Nominal',
                 prefixText: 'Rp ',
+                prefixIcon: Icon(LucideIcons.banknote),
               ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return 'Wajib diisi';
@@ -154,15 +155,13 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
               },
             ),
             const SizedBox(height: 12),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(LucideIcons.calendar),
-              title: const Text('Tanggal'),
-              subtitle: Text(DateFormat('d MMMM yyyy', 'id_ID').format(_date)),
-              trailing: const Icon(LucideIcons.chevronRight),
+            NeuPickerField(
+              label: 'Tanggal',
+              value: DateFormat('d MMMM yyyy', 'id_ID').format(_date),
+              leadingIcon: LucideIcons.calendar,
               onTap: _pickDate,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 12),
             categoriesAsync.when(
               loading: () => const Center(
                 child: SizedBox(
@@ -172,11 +171,14 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
                 ),
               ),
               error: (e, _) => Text('Error: $e'),
-              data: (cats) => DropdownButtonFormField<int?>(
-                initialValue: _categoryId,
+              data: (cats) => NeuDropdownField<int?>(
+                value: _categoryId,
                 borderRadius: BorderRadius.circular(16),
                 dropdownColor: palette.base,
-                decoration: const InputDecoration(hintText: 'Kategori (opsional)'),
+                decoration: const InputDecoration(
+                  hintText: 'Kategori (opsional)',
+                  prefixIcon: Icon(LucideIcons.tag),
+                ),
                 items: [
                   const DropdownMenuItem<int?>(
                     value: null,
@@ -193,28 +195,36 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
               ),
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _sourceCtrl,
               decoration: const InputDecoration(
-                  hintText: 'Sumber / Penerima (opsional)'),
+                hintText: 'Sumber / Penerima (opsional)',
+                prefixIcon: Icon(LucideIcons.user),
+              ),
             ),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              initialValue: _paymentMethod,
+            NeuDropdownField<String>(
+              value: _paymentMethod,
               borderRadius: BorderRadius.circular(16),
               dropdownColor: palette.base,
-              decoration: const InputDecoration(hintText: 'Metode'),
+              decoration: const InputDecoration(
+                hintText: 'Metode',
+                prefixIcon: Icon(LucideIcons.creditCard),
+              ),
               items: _methods
                   .map((m) => DropdownMenuItem(value: m, child: Text(m)))
                   .toList(),
               onChanged: (v) => setState(() => _paymentMethod = v ?? 'Cash'),
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _descCtrl,
-              maxLines: 2,
+              minLines: 3,
+              maxLines: null,
               decoration: const InputDecoration(
-                  hintText: 'Deskripsi (opsional)'),
+                hintText: 'Deskripsi (opsional)',
+                prefixIcon: Icon(LucideIcons.notebookPen),
+              ),
             ),
           ],
         ),

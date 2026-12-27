@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_picker_field.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_segmented_control.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_text_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -163,85 +166,68 @@ class _ChecklistFormSheetState extends ConsumerState<_ChecklistFormSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextFormField(
+            NeuTextFormField(
               controller: _titleCtrl,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(hintText: 'Judul'),
+              decoration: const InputDecoration(
+                hintText: 'Judul',
+                prefixIcon: Icon(LucideIcons.listChecks),
+              ),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _categoryCtrl,
-              decoration:
-                  const InputDecoration(hintText: 'Kategori (opsional)'),
+              decoration: const InputDecoration(
+                hintText: 'Kategori (opsional)',
+                prefixIcon: Icon(LucideIcons.tag),
+              ),
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _descCtrl,
-              maxLines: 2,
-              decoration:
-                  const InputDecoration(hintText: 'Deskripsi (opsional)'),
+              minLines: 3,
+              maxLines: null,
+              decoration: const InputDecoration(
+                hintText: 'Deskripsi (opsional)',
+                prefixIcon: Icon(LucideIcons.notebookPen),
+              ),
             ),
             const SizedBox(height: 14),
             const Text('Prioritas',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<ChecklistPriority>(
-                segments: ChecklistPriority.values
-                    .map((p) => ButtonSegment(
-                          value: p,
-                          label: Text(
-                            p.label,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                        ))
-                    .toList(),
-                selected: {_priority},
-                expandedInsets: EdgeInsets.zero, 
-                onSelectionChanged: (s) => setState(() => _priority = s.first),
-              ),
+            NeuSegmentedControl<ChecklistPriority>(
+              segments: ChecklistPriority.values
+                  .map((p) => NeuSegment(value: p, label: p.label))
+                  .toList(),
+              selected: _priority,
+              onChanged: (p) => setState(() => _priority = p),
             ),
             const SizedBox(height: 14),
             const Text('Status',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<ChecklistStatus>(
-                segments: ChecklistStatus.values
-                    .map((s) => ButtonSegment(
-                          value: s,
-                          label: Text(
-                            s.label,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                        ))
-                    .toList(),
-                selected: {_status},
-                expandedInsets: EdgeInsets.zero, 
-                onSelectionChanged: (s) => setState(() => _status = s.first),
-              ),
+            NeuSegmentedControl<ChecklistStatus>(
+              segments: ChecklistStatus.values
+                  .map((s) => NeuSegment(value: s, label: s.label))
+                  .toList(),
+              selected: _status,
+              onChanged: (s) => setState(() => _status = s),
             ),
             const SizedBox(height: 12),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(LucideIcons.calendar),
-              title: const Text('Tenggat (opsional)'),
-              subtitle: Text(_dueDate != null
+            NeuPickerField(
+              label: 'Tenggat (opsional)',
+              value: _dueDate != null
                   ? DateFormat('d MMM yyyy', 'id_ID').format(_dueDate!)
-                  : 'Belum diatur'),
-              trailing: _dueDate != null
-                  ? IconButton(
-                      icon: const Icon(LucideIcons.x),
-                      onPressed: () => setState(() => _dueDate = null),
-                    )
-                  : const Icon(LucideIcons.chevronRight),
+                  : 'Belum diatur',
+              leadingIcon: LucideIcons.calendar,
               onTap: _pickDate,
+              onClear: _dueDate != null
+                  ? () => setState(() => _dueDate = null)
+                  : null,
+              clearTooltip: 'Hapus tenggat',
             ),
           ],
         ),

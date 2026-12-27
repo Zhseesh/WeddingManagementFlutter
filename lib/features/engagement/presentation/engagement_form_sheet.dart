@@ -5,6 +5,9 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_dropdown.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_picker_field.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_text_field.dart';
 import 'package:weddingmanagementf/features/engagement/data/engagement_model.dart';
 import 'package:weddingmanagementf/features/engagement/presentation/providers/engagement_providers.dart';
 import 'package:weddingmanagementf/features/preparation/presentation/sheets/form_sheet_scaffold.dart';
@@ -182,24 +185,32 @@ class _EngagementFormSheetState extends ConsumerState<_EngagementFormSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextFormField(
+            NeuTextFormField(
               controller: _nameCtrl,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(hintText: 'Nama Item'),
+              decoration: const InputDecoration(
+                hintText: 'Nama Item',
+                prefixIcon: Icon(LucideIcons.gift),
+              ),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _categoryCtrl,
-              decoration:
-                  const InputDecoration(hintText: 'Kategori (opsional)'),
+              decoration: const InputDecoration(
+                hintText: 'Kategori (opsional)',
+                prefixIcon: Icon(LucideIcons.tag),
+              ),
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _qtyCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(hintText: 'Jumlah'),
+              decoration: const InputDecoration(
+                hintText: 'Jumlah',
+                prefixIcon: Icon(LucideIcons.hash),
+              ),
               validator: (v) {
                 final n = int.tryParse(v?.trim() ?? '');
                 if (n == null || n <= 0) return 'Harus > 0';
@@ -207,29 +218,34 @@ class _EngagementFormSheetState extends ConsumerState<_EngagementFormSheet> {
               },
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _estCtrl,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
                 hintText: 'Harga Estimasi (opsional)',
                 prefixText: 'Rp ',
+                prefixIcon: Icon(LucideIcons.wallet),
               ),
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _actualCtrl,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
                 hintText: 'Harga Aktual (opsional)',
                 prefixText: 'Rp ',
+                prefixIcon: Icon(LucideIcons.banknote),
               ),
             ),
             const SizedBox(height: 12),
-            DropdownButtonFormField<EngagementStatus>(
-              initialValue: _status,
+            NeuDropdownField<EngagementStatus>(
+              value: _status,
               borderRadius: BorderRadius.circular(16),
               dropdownColor: palette.surface,
-              decoration: const InputDecoration(hintText: 'Status'),
+              decoration: const InputDecoration(
+                hintText: 'Status',
+                prefixIcon: Icon(LucideIcons.circleDot),
+              ),
               items: EngagementStatus.values
                   .map((s) =>
                       DropdownMenuItem(value: s, child: Text(s.label)))
@@ -239,27 +255,27 @@ class _EngagementFormSheetState extends ConsumerState<_EngagementFormSheet> {
               },
             ),
             const SizedBox(height: 12),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(LucideIcons.calendar),
-              title: const Text('Tenggat (opsional)'),
-              subtitle: Text(_dueDate != null
+            NeuPickerField(
+              label: 'Tenggat (opsional)',
+              value: _dueDate != null
                   ? DateFormat('d MMM yyyy', 'id_ID').format(_dueDate!)
-                  : 'Belum diatur'),
-              trailing: _dueDate != null
-                  ? IconButton(
-                      icon: const Icon(LucideIcons.x),
-                      onPressed: () => setState(() => _dueDate = null),
-                    )
-                  : const Icon(LucideIcons.chevronRight),
+                  : 'Belum diatur',
+              leadingIcon: LucideIcons.calendar,
               onTap: _pickDate,
+              onClear: _dueDate != null
+                  ? () => setState(() => _dueDate = null)
+                  : null,
+              clearTooltip: 'Hapus tenggat',
             ),
-            const SizedBox(height: 8),
-            TextFormField(
+            const SizedBox(height: 12),
+            NeuTextFormField(
               controller: _notesCtrl,
-              maxLines: 2,
-              decoration:
-                  const InputDecoration(hintText: 'Catatan (opsional)'),
+              minLines: 3,
+              maxLines: null,
+              decoration: const InputDecoration(
+                hintText: 'Catatan (opsional)',
+                prefixIcon: Icon(LucideIcons.notebookPen),
+              ),
             ),
           ],
         ),

@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_button.dart';
-import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
-import 'package:weddingmanagementf/core/widgets/neu/neu_divider.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_picker_field.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_text_field.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:weddingmanagementf/features/wedding_profile/data/wedding_profile_model.dart';
 import 'package:weddingmanagementf/features/wedding_profile/presentation/providers/wedding_profile_providers.dart';
@@ -133,7 +133,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               Text('Data Pernikahan',
                   style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
-              TextFormField(
+              NeuTextFormField(
                 controller: _partnerOneCtrl,
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(
@@ -144,7 +144,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
               ),
               const SizedBox(height: 12),
-              TextFormField(
+              NeuTextFormField(
                 controller: _partnerTwoCtrl,
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(
@@ -155,33 +155,21 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
               ),
               const SizedBox(height: 12),
-              NeuContainer(
-                radius: 18,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                child: Column(
-                  children: [
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(LucideIcons.calendar),
-                      title: const Text('Tanggal Pernikahan'),
-                      subtitle: Text(_formatDate(_weddingDate)),
-                      trailing: const Icon(LucideIcons.chevronRight),
-                      onTap: () => _pickDate(isWedding: true),
-                    ),
-                    const NeuDivider(height: 2),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(LucideIcons.heart),
-                      title: const Text('Tanggal Lamaran (opsional)'),
-                      subtitle: Text(_formatDate(_engagementDate)),
-                      trailing: const Icon(LucideIcons.chevronRight),
-                      onTap: () => _pickDate(isWedding: false),
-                    ),
-                  ],
-                ),
+              NeuPickerField(
+                label: 'Tanggal Pernikahan',
+                value: _formatDate(_weddingDate),
+                leadingIcon: LucideIcons.calendar,
+                onTap: () => _pickDate(isWedding: true),
               ),
               const SizedBox(height: 12),
-              TextFormField(
+              NeuPickerField(
+                label: 'Tanggal Lamaran (opsional)',
+                value: _formatDate(_engagementDate),
+                leadingIcon: LucideIcons.heart,
+                onTap: () => _pickDate(isWedding: false),
+              ),
+              const SizedBox(height: 12),
+              NeuTextFormField(
                 controller: _locationCtrl,
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(
@@ -190,13 +178,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              TextFormField(
+              NeuTextFormField(
                 controller: _notesCtrl,
-                maxLines: 3,
+                minLines: 3,
+                maxLines: null,
                 decoration: const InputDecoration(
                   hintText: 'Catatan (opsional)',
                   prefixIcon: Icon(LucideIcons.notebookPen),
-                  alignLabelWithHint: true,
                 ),
               ),
               const SizedBox(height: 24),

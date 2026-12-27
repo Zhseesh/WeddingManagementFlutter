@@ -6,6 +6,7 @@ import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_progress_bar.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_text_field.dart';
 import 'package:weddingmanagementf/features/vendors/data/vendor_model.dart';
 import 'package:weddingmanagementf/features/vendors/presentation/providers/vendor_providers.dart';
 
@@ -35,7 +36,7 @@ class _VendorTabState extends ConsumerState<VendorTab> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 4),
-          child: TextField(
+          child: NeuTextField(
             controller: _searchCtrl,
             onChanged: (v) =>
                 ref.read(vendorSearchQueryProvider.notifier).state = v,

@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/utils/currency_formatter.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_dropdown.dart';
+import 'package:weddingmanagementf/core/widgets/neu/neu_text_field.dart';
 import 'package:weddingmanagementf/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:weddingmanagementf/features/preparation/presentation/sheets/form_sheet_scaffold.dart';
 import 'package:weddingmanagementf/features/reports/presentation/providers/report_providers.dart';
@@ -137,20 +140,24 @@ class _VendorFormSheetState extends ConsumerState<_VendorFormSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextFormField(
+            NeuTextFormField(
               controller: _nameCtrl,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(hintText: 'Nama Vendor'),
+              decoration: const InputDecoration(
+                hintText: 'Nama Vendor',
+                prefixIcon: Icon(LucideIcons.store),
+              ),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _priceCtrl,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
                 hintText: 'Harga Kesepakatan',
                 prefixText: 'Rp ',
+                prefixIcon: Icon(LucideIcons.wallet),
               ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return 'Wajib diisi';
@@ -159,31 +166,40 @@ class _VendorFormSheetState extends ConsumerState<_VendorFormSheet> {
               },
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _contactCtrl,
-              decoration:
-                  const InputDecoration(hintText: 'Nama Kontak (opsional)'),
+              decoration: const InputDecoration(
+                hintText: 'Nama Kontak (opsional)',
+                prefixIcon: Icon(LucideIcons.user),
+              ),
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _phoneCtrl,
               keyboardType: TextInputType.phone,
-              decoration:
-                  const InputDecoration(hintText: 'Telepon (opsional)'),
+              decoration: const InputDecoration(
+                hintText: 'Telepon (opsional)',
+                prefixIcon: Icon(LucideIcons.phone),
+              ),
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _addressCtrl,
               maxLines: 2,
-              decoration:
-                  const InputDecoration(hintText: 'Alamat (opsional)'),
+              decoration: const InputDecoration(
+                hintText: 'Alamat (opsional)',
+                prefixIcon: Icon(LucideIcons.mapPin),
+              ),
             ),
             const SizedBox(height: 12),
-            DropdownButtonFormField<VendorStatus>(
-              initialValue: _status,
+            NeuDropdownField<VendorStatus>(
+              value: _status,
               borderRadius: BorderRadius.circular(16),
               dropdownColor: AppTheme.of(context).surface,
-              decoration: const InputDecoration(hintText: 'Status'),
+              decoration: const InputDecoration(
+                hintText: 'Status',
+                prefixIcon: Icon(LucideIcons.circleDot),
+              ),
               items: VendorStatus.values
                   .map((s) => DropdownMenuItem(value: s, child: Text(s.label)))
                   .toList(),
@@ -192,11 +208,14 @@ class _VendorFormSheetState extends ConsumerState<_VendorFormSheet> {
               },
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            NeuTextFormField(
               controller: _notesCtrl,
-              maxLines: 2,
-              decoration:
-                  const InputDecoration(hintText: 'Catatan (opsional)'),
+              minLines: 3,
+              maxLines: null,
+              decoration: const InputDecoration(
+                hintText: 'Catatan (opsional)',
+                prefixIcon: Icon(LucideIcons.notebookPen),
+              ),
             ),
           ],
         ),
