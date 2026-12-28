@@ -13,6 +13,7 @@ import 'package:weddingmanagementf/features/wedding_profile/presentation/provide
 // ============================================================
 Future<void> showGuestAddDialog(BuildContext context, WidgetRef ref) async {
   final nameCtrl = TextEditingController();
+  final addressCtrl = TextEditingController();
   final formKey = GlobalKey<FormState>();
 
   FocusManager.instance.primaryFocus?.unfocus();
@@ -20,6 +21,7 @@ Future<void> showGuestAddDialog(BuildContext context, WidgetRef ref) async {
     context: context,
     builder: (ctx) => AlertDialog(
       title: const Text('Tambah Tamu'),
+      scrollable: true,
       content: Form(
         key: formKey,
         child: Column(
@@ -35,6 +37,17 @@ Future<void> showGuestAddDialog(BuildContext context, WidgetRef ref) async {
               ),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
+            ),
+            const SizedBox(height: 12),
+            NeuTextFormField(
+              controller: addressCtrl,
+              textCapitalization: TextCapitalization.sentences,
+              minLines: 2,
+              maxLines: null,
+              decoration: const InputDecoration(
+                hintText: 'Alamat (opsional)',
+                prefixIcon: Icon(LucideIcons.mapPin),
+              ),
             ),
           ],
         ),
@@ -54,7 +67,11 @@ Future<void> showGuestAddDialog(BuildContext context, WidgetRef ref) async {
     ),
   );
 
-  if (ok != true) return;
+  if (ok != true) {
+    nameCtrl.dispose();
+    addressCtrl.dispose();
+    return;
+  }
 
   try {
     final profile = await ref.read(activeWeddingProfileProvider.future);
@@ -67,9 +84,11 @@ Future<void> showGuestAddDialog(BuildContext context, WidgetRef ref) async {
       return;
     }
     final now = DateTime.now();
+    final address = addressCtrl.text.trim();
     await ref.read(guestRepositoryProvider).insert(GuestModel(
           profileId: profile!.id!,
           name: nameCtrl.text.trim(),
+          address: address.isEmpty ? null : address,
           createdAt: now,
           updatedAt: now,
         ));
@@ -79,6 +98,9 @@ Future<void> showGuestAddDialog(BuildContext context, WidgetRef ref) async {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text('Gagal: $e')));
     }
+  } finally {
+    nameCtrl.dispose();
+    addressCtrl.dispose();
   }
 }
 
@@ -92,6 +114,7 @@ Future<void> showGuestEditSheet(
 ) async {
   final palette = AppTheme.of(context);
   final nameCtrl = TextEditingController(text: initial.name);
+  final addressCtrl = TextEditingController(text: initial.address ?? '');
 
   FocusManager.instance.primaryFocus?.unfocus();
   final action = await showModalBottomSheet<String>(
@@ -135,6 +158,17 @@ Future<void> showGuestEditSheet(
                   prefixIcon: Icon(LucideIcons.user),
                 ),
               ),
+              const SizedBox(height: 12),
+              NeuTextField(
+                controller: addressCtrl,
+                textCapitalization: TextCapitalization.sentences,
+                minLines: 2,
+                maxLines: null,
+                decoration: const InputDecoration(
+                  hintText: 'Alamat (opsional)',
+                  prefixIcon: Icon(LucideIcons.mapPin),
+                ),
+              ),
               const SizedBox(height: 24),
               Row(
                 children: [
@@ -165,6 +199,11 @@ Future<void> showGuestEditSheet(
     },
   );
 
+  final newName = nameCtrl.text.trim();
+  final newAddress = addressCtrl.text.trim();
+  nameCtrl.dispose();
+  addressCtrl.dispose();
+
   if (!context.mounted) return;
 
   if (action == 'delete') {
@@ -190,10 +229,20 @@ Future<void> showGuestEditSheet(
       ref.invalidate(guestListProvider);
     }
   } else if (action == 'save') {
-    final newName = nameCtrl.text.trim();
-    if (newName.isEmpty || newName == initial.name) return;
+    final oldAddress = initial.address?.trim() ?? '';
+    if (newName.isEmpty || (newName == initial.name && newAddress == oldAddress)) {
+      return;
+    }
     await ref.read(guestRepositoryProvider).update(
-          initial.copyWith(name: newName, updatedAt: DateTime.now()),
+          GuestModel(
+            id: initial.id,
+            profileId: initial.profileId,
+            name: newName,
+            address: newAddress.isEmpty ? null : newAddress,
+            isInvited: initial.isInvited,
+            createdAt: initial.createdAt,
+            updatedAt: DateTime.now(),
+          ),
         );
     ref.invalidate(guestListProvider);
   }

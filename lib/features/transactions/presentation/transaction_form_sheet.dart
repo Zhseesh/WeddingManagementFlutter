@@ -143,6 +143,7 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
             NeuTextFormField(
               controller: _amountCtrl,
               keyboardType: TextInputType.number,
+              inputFormatters: const [CurrencyInputFormatter()],
               decoration: const InputDecoration(
                 hintText: 'Nominal',
                 prefixText: 'Rp ',

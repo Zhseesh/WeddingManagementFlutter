@@ -185,10 +185,8 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
         child: Form(
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
             children: [
-              Text('Data Pernikahan', style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 16),
               NeuTextFormField(
                 controller: _partnerOneCtrl,
                 textCapitalization: TextCapitalization.words,
@@ -223,11 +221,10 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
                 decoration: const InputDecoration(hintText: 'Lokasi Pernikahan (Opsional)', prefixIcon: Icon(LucideIcons.mapPin)),
               ),
               const SizedBox(height: 24),
-              Text('Anggaran', style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 16),
               NeuTextFormField(
                 controller: _budgetCtrl,
                 keyboardType: TextInputType.number,
+                inputFormatters: const [CurrencyInputFormatter()],
                 decoration: const InputDecoration(hintText: 'Total Anggaran Awal', prefixText: 'Rp ', prefixIcon: Icon(LucideIcons.wallet)),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return 'Wajib diisi';
@@ -235,8 +232,6 @@ class _SetupProfileScreenState extends ConsumerState<SetupProfileScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: 8),
-              Text('Kategori anggaran dan checklist umum akan otomatis dibuat dan bisa kamu ubah nanti.', style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 32),
               NeuButton(
                 label: _submitting ? 'Menyimpan...' : 'Simpan & Lanjut',

@@ -124,7 +124,7 @@ class InstallmentDetailScreen extends ConsumerWidget {
           if (detail == null) return const Center(child: Text('Cicilan tidak ditemukan.'));
           final s = detail.summary;
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
             children: [
               _HeaderCard(summary: s),
               const SizedBox(height: 20),

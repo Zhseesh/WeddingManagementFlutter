@@ -212,6 +212,7 @@ class _InstallmentFormSheetState extends ConsumerState<_InstallmentFormSheet> {
             NeuTextFormField(
               controller: _totalCtrl,
               keyboardType: TextInputType.number,
+              inputFormatters: const [CurrencyInputFormatter()],
               decoration: const InputDecoration(
                 hintText: 'Total Tagihan',
                 prefixText: 'Rp ',
@@ -327,7 +328,9 @@ class _ScheduleCard extends StatelessWidget {
                   ),
               ],
             ),
+            const SizedBox(height: 4),
             const NeuDivider(height: 2),
+            const SizedBox(height: 8),
             NeuPickerField(
               label: 'Jatuh tempo',
               value: DateFormat('d MMM yyyy', 'id_ID').format(draft.dueDate),
@@ -349,6 +352,7 @@ class _ScheduleCard extends StatelessWidget {
             NeuTextFormField(
               controller: draft.amountCtrl,
               keyboardType: TextInputType.number,
+              inputFormatters: const [CurrencyInputFormatter()],
               onChanged: (_) => onAmountChanged(),
               decoration: const InputDecoration(
                 hintText: 'Nominal',

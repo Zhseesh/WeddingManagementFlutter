@@ -62,6 +62,9 @@ class DatabaseHelper {
       batch.execute(DatabaseSchema.createGuestsTableQuery);
       batch.execute(DatabaseSchema.createGuestsIndexQuery);
       await batch.commit(noResult: true);
+    } else if (oldVersion < 3) {
+      // v2 → v3: tambah kolom alamat opsional di tabel guests.
+      await db.execute(DatabaseSchema.addGuestAddressColumnQuery);
     }
   }
 

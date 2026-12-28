@@ -31,13 +31,15 @@ class FormSheetScaffold extends StatelessWidget {
     final screenHeight = mediaQuery.size.height;
     final topSafeArea = mediaQuery.padding.top;
 
-    final rawMaxHeight = (screenHeight - topSafeArea) * 0.92 - keyboardInset;
-    final maxSheetHeight = rawMaxHeight < 200.0 ? 200.0 : rawMaxHeight;
+    // Sheet tetap menempel di bawah layar; keyboard menimpa bagian bawah
+    // sheet tanpa mengangkat tombol aksi. Padding bawah pada area scroll
+    // memberi ruang agar isi form tetap bisa digulir di atas keyboard.
+    final availableHeight =
+        (screenHeight - topSafeArea).clamp(0.0, double.infinity);
+    final maxSheetHeight = availableHeight * 0.92;
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: keyboardInset),
-      child: Container(
-        constraints: BoxConstraints(maxHeight: maxSheetHeight),
+    return Container(
+      constraints: BoxConstraints(maxHeight: maxSheetHeight),
         decoration: BoxDecoration(
           color: neu.base,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
@@ -103,7 +105,9 @@ class FormSheetScaffold extends StatelessWidget {
             const NeuDivider(height: 2, indent: 16, endIndent: 16),
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + keyboardInset),
                 child: child,
               ),
             ),
@@ -138,7 +142,6 @@ class FormSheetScaffold extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }

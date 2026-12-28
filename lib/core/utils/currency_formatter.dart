@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 class CurrencyFormatter {
   /// Format integer rupiah menjadi string dengan pemisah ribuan titik.
   /// Contoh: 1500000 -> "Rp 1.500.000"
@@ -44,5 +46,71 @@ class CurrencyFormatter {
     final cleaned = input.replaceAll(RegExp(r'[^0-9]'), '');
     if (cleaned.isEmpty) return 0;
     return int.tryParse(cleaned) ?? 0;
+  }
+
+  /// Format digit polos menjadi pemisah ribuan tanpa prefiks "Rp".
+  /// Contoh: "1500000" -> "1.500.000".
+  static String formatInput(String input) {
+    final digits = input.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.isEmpty) return '';
+    final normalized = digits.replaceFirst(RegExp(r'^0+(?=\d)'), '');
+    final buffer = StringBuffer();
+    for (int i = 0; i < normalized.length; i++) {
+      if (i > 0 && (normalized.length - i) % 3 == 0) {
+        buffer.write('.');
+      }
+      buffer.write(normalized[i]);
+    }
+    return buffer.toString();
+  }
+}
+
+/// Input rupiah yang otomatis memberi pemisah ribuan saat diketik.
+class CurrencyInputFormatter extends TextInputFormatter {
+  const CurrencyInputFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final raw = newValue.text;
+    final digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.length > 15) return oldValue;
+
+    final formatted = CurrencyFormatter.formatInput(raw);
+    if (formatted.isEmpty) {
+      return const TextEditingValue(
+        text: '',
+        selection: TextSelection.collapsed(offset: 0),
+      );
+    }
+
+    final rawCursor =
+        newValue.selection.isValid ? newValue.selection.baseOffset : raw.length;
+    final clampedCursor = rawCursor.clamp(0, raw.length);
+    final digitsBefore =
+        raw.substring(0, clampedCursor).replaceAll(RegExp(r'[^0-9]'), '').length;
+
+    var offset = formatted.length;
+    if (digitsBefore == 0) {
+      offset = 0;
+    } else {
+      var seen = 0;
+      for (var i = 0; i < formatted.length; i++) {
+        if (RegExp(r'[0-9]').hasMatch(formatted[i])) {
+          seen++;
+          if (seen == digitsBefore) {
+            offset = i + 1;
+            break;
+          }
+        }
+      }
+    }
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: offset),
+    );
   }
 }

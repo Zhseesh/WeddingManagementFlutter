@@ -49,7 +49,7 @@ class BackupService {
   final DatabaseHelper _dbHelper;
   BackupService(this._dbHelper);
 
-  static const int schemaVersion = 2;
+  static const int schemaVersion = 3;
   static const String appId = 'weddingmanagementf';
 
   /// Urutan tabel yang dikenal, dipakai untuk urutan insert (parent dulu) dan

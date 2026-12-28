@@ -1,6 +1,6 @@
 class DatabaseSchema {
   static const String dbName = 'wedding_planner.db';
-  static const int dbVersion = 2; // bumped: 1 → 2 (tabel guests)
+  static const int dbVersion = 3; // bumped: 2 → 3 (kolom address di guests)
 
   static const String tableWeddingProfiles = 'wedding_profiles';
   static const String tableBudgets = 'budgets';
@@ -25,6 +25,7 @@ class DatabaseSchema {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       profile_id INTEGER NOT NULL,
       name TEXT NOT NULL,
+      address TEXT,
       is_invited INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
@@ -34,6 +35,9 @@ class DatabaseSchema {
 
   static const String createGuestsIndexQuery =
       'CREATE INDEX idx_guests_profile ON $tableGuests(profile_id);';
+
+  static const String addGuestAddressColumnQuery =
+      'ALTER TABLE $tableGuests ADD COLUMN address TEXT';
 
   static const List<String> createTableQueries = [
     // 1. Wedding Profiles

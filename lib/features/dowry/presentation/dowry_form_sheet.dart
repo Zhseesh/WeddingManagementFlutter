@@ -199,6 +199,7 @@ class _DowryFormSheetState extends ConsumerState<_DowryFormSheet> {
             NeuTextFormField(
               controller: _estCtrl,
               keyboardType: TextInputType.number,
+              inputFormatters: const [CurrencyInputFormatter()],
               decoration: const InputDecoration(
                 hintText: 'Harga Estimasi (opsional)',
                 prefixText: 'Rp ',
@@ -209,6 +210,7 @@ class _DowryFormSheetState extends ConsumerState<_DowryFormSheet> {
             NeuTextFormField(
               controller: _actualCtrl,
               keyboardType: TextInputType.number,
+              inputFormatters: const [CurrencyInputFormatter()],
               decoration: const InputDecoration(
                 hintText: 'Harga Aktual (opsional)',
                 prefixText: 'Rp ',

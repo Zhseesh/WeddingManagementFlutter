@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
 import 'package:weddingmanagementf/core/widgets/neu/neu_container.dart';
@@ -21,6 +22,7 @@ class NeuTextField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final GestureTapCallback? onTap;
   final ValueChanged<String>? onFieldSubmitted;
+  final List<TextInputFormatter>? inputFormatters;
   final double radius;
 
   const NeuTextField({
@@ -42,6 +44,7 @@ class NeuTextField extends StatefulWidget {
     this.onChanged,
     this.onTap,
     this.onFieldSubmitted,
+    this.inputFormatters,
     this.radius = 14,
   });
 
@@ -147,6 +150,7 @@ class _NeuTextFieldState extends State<NeuTextField> {
         onChanged: widget.onChanged,
         onTap: widget.onTap,
         onSubmitted: widget.onFieldSubmitted,
+        inputFormatters: widget.inputFormatters,
         cursorColor: neu.primary,
         decoration: _fieldDecoration(neu),
       ),
@@ -175,6 +179,7 @@ class NeuTextFormField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final GestureTapCallback? onTap;
   final ValueChanged<String>? onFieldSubmitted;
+  final List<TextInputFormatter>? inputFormatters;
   final double radius;
 
   const NeuTextFormField({
@@ -198,6 +203,7 @@ class NeuTextFormField extends StatelessWidget {
     this.onChanged,
     this.onTap,
     this.onFieldSubmitted,
+    this.inputFormatters,
     this.radius = 14,
   });
 
@@ -228,6 +234,7 @@ class NeuTextFormField extends StatelessWidget {
               obscureText: obscureText,
               onTap: onTap,
               onFieldSubmitted: onFieldSubmitted,
+              inputFormatters: inputFormatters,
               radius: radius,
               onChanged: (value) {
                 state.didChange(value);

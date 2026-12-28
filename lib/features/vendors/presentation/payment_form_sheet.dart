@@ -145,6 +145,7 @@ class _PaymentFormSheetState extends ConsumerState<_PaymentFormSheet> {
             NeuTextFormField(
               controller: _amountCtrl,
               keyboardType: TextInputType.number,
+              inputFormatters: const [CurrencyInputFormatter()],
               decoration: const InputDecoration(
                 hintText: 'Nominal Pembayaran',
                 prefixText: 'Rp ',

@@ -154,6 +154,7 @@ class _VendorFormSheetState extends ConsumerState<_VendorFormSheet> {
             NeuTextFormField(
               controller: _priceCtrl,
               keyboardType: TextInputType.number,
+              inputFormatters: const [CurrencyInputFormatter()],
               decoration: const InputDecoration(
                 hintText: 'Harga Kesepakatan',
                 prefixText: 'Rp ',

@@ -42,6 +42,7 @@ class BudgetScreen extends ConsumerWidget {
               NeuTextFormField(
                 controller: allocCtrl,
                 keyboardType: TextInputType.number,
+                inputFormatters: const [CurrencyInputFormatter()],
                 decoration: const InputDecoration(
                   hintText: 'Alokasi',
                   prefixText: 'Rp ',
@@ -116,6 +117,7 @@ class BudgetScreen extends ConsumerWidget {
                 NeuTextField(
                   controller: ctrl,
                   keyboardType: TextInputType.number,
+                  inputFormatters: const [CurrencyInputFormatter()],
                   autofocus: true,
                   decoration: const InputDecoration(
                     hintText: 'Alokasi',
@@ -225,6 +227,7 @@ class BudgetScreen extends ConsumerWidget {
                 NeuTextField(
                   controller: ctrl,
                   keyboardType: TextInputType.number,
+                  inputFormatters: const [CurrencyInputFormatter()],
                   autofocus: true,
                   decoration: const InputDecoration(
                     hintText: 'Total Anggaran',

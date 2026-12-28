@@ -10,7 +10,8 @@ class NeuSegment<T> {
   const NeuSegment({required this.value, required this.label, this.icon});
 }
 
-/// Kontrol segmen pilihan tunggal dengan track cekung dan segmen timbul.
+/// Kontrol segmen pilihan tunggal dengan track cekung dan pill aktif yang
+/// meluncur mengikuti segmen terpilih.
 class NeuSegmentedControl<T> extends StatelessWidget {
   final List<NeuSegment<T>> segments;
   final T selected;
@@ -26,6 +27,8 @@ class NeuSegmentedControl<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final neu = AppTheme.of(context);
+    final index = segments.indexWhere((s) => s.value == selected);
+    final selectedIndex = index < 0 ? 0 : index;
     return NeuContainer(
       style: NeuStyle.inset,
       radius: 14,
@@ -33,20 +36,50 @@ class NeuSegmentedControl<T> extends StatelessWidget {
       distance: 3,
       blur: 7,
       padding: const EdgeInsets.all(4),
-      child: Row(
-        children: [
-          for (var i = 0; i < segments.length; i++)
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(right: i == segments.length - 1 ? 0 : 4),
-                child: _SegmentButton<T>(
-                  segment: segments[i],
-                  active: segments[i].value == selected,
-                  onTap: () => onChanged(segments[i].value),
+      child: SizedBox(
+        height: 40,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final segmentWidth =
+                segments.isEmpty ? 0.0 : constraints.maxWidth / segments.length;
+            return Stack(
+              children: [
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  left: selectedIndex * segmentWidth,
+                  top: 0,
+                  bottom: 0,
+                  width: segmentWidth,
+                  child: IgnorePointer(
+                    child: NeuContainer(
+                      style: NeuStyle.extruded,
+                      radius: 10,
+                      color: neu.softPrimary,
+                      distance: 2,
+                      blur: 5,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-        ],
+                Positioned.fill(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < segments.length; i++)
+                        Expanded(
+                          child: _SegmentButton<T>(
+                            segment: segments[i],
+                            active: segments[i].value == selected,
+                            onTap: () => onChanged(segments[i].value),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -69,39 +102,37 @@ class _SegmentButton<T> extends StatelessWidget {
     return Semantics(
       button: true,
       selected: active,
-      child: NeuContainer(
-        style: active ? NeuStyle.extruded : NeuStyle.flat,
-        radius: 10,
-        color: active ? neu.softPrimary : Colors.transparent,
-        distance: 2,
-        blur: 5,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (segment.icon != null) ...[
-              Icon(
-                segment.icon,
-                size: 16,
-                color: active ? neu.primary : neu.muted,
-              ),
-              const SizedBox(width: 6),
-            ],
-            Flexible(
-              child: Text(
-                segment.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                  color: active ? neu.primary : neu.ink,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (segment.icon != null) ...[
+                Icon(
+                  segment.icon,
+                  size: 16,
+                  color: active ? neu.primary : neu.muted,
+                ),
+                const SizedBox(width: 6),
+              ],
+              Flexible(
+                child: Text(
+                  segment.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                    color: active ? neu.primary : neu.ink,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
