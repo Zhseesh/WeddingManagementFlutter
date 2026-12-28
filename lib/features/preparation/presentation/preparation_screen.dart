@@ -27,12 +27,18 @@ class PreparationScreen extends ConsumerStatefulWidget {
 class _PreparationScreenState extends ConsumerState<PreparationScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tab;
+  final ScrollController _tabScrollController = ScrollController();
+  final GlobalKey _tabBarKey = GlobalKey();
+  final List<GlobalKey> _tabKeys = List.generate(6, (_) => GlobalKey());
+  int _lastVisibleTab = -1;
+  bool _tabScrollScheduled = false;
 
   @override
   void initState() {
     super.initState();
     final initialIndex = ref.read(prepTabProvider).clamp(0, 5);
     _tab = TabController(length: 6, vsync: this, initialIndex: initialIndex);
+    _lastVisibleTab = initialIndex;
 
     _tab.addListener(() {
       if (mounted) {
@@ -40,14 +46,80 @@ class _PreparationScreenState extends ConsumerState<PreparationScreen>
         if (ref.read(prepTabProvider) != _tab.index) {
           ref.read(prepTabProvider.notifier).state = _tab.index;
         }
+        if (_lastVisibleTab != _tab.index) {
+          _lastVisibleTab = _tab.index;
+          _scheduleTabVisible(_tab.index);
+        }
       }
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _ensureTabVisible(initialIndex, animate: false);
     });
   }
 
   @override
   void dispose() {
     _tab.dispose();
+    _tabScrollController.dispose();
     super.dispose();
+  }
+
+  void _scheduleTabVisible(int index) {
+    if (_tabScrollScheduled) return;
+    _tabScrollScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _tabScrollScheduled = false;
+      if (mounted) _ensureTabVisible(index);
+    });
+  }
+
+  void _ensureTabVisible(int index, {bool animate = true}) {
+    if (!_tabScrollController.hasClients) return;
+    final chipContext = _tabKeys[index].currentContext;
+    final barContext = _tabBarKey.currentContext;
+    if (chipContext == null || barContext == null) return;
+
+    final chipObject = chipContext.findRenderObject();
+    final barObject = barContext.findRenderObject();
+    if (chipObject is! RenderBox ||
+        barObject is! RenderBox ||
+        !chipObject.attached ||
+        !barObject.attached ||
+        !chipObject.hasSize ||
+        !barObject.hasSize) {
+      return;
+    }
+
+    final chipLeft = chipObject.localToGlobal(Offset.zero).dx;
+    final chipRight = chipLeft + chipObject.size.width;
+    final barLeft = barObject.localToGlobal(Offset.zero).dx;
+    final barRight = barLeft + barObject.size.width;
+    const margin = 12.0;
+
+    final position = _tabScrollController.position;
+    double? target;
+    if (chipLeft < barLeft + margin) {
+      target = position.pixels - ((barLeft + margin) - chipLeft);
+    } else if (chipRight > barRight - margin) {
+      target = position.pixels + (chipRight - (barRight - margin));
+    }
+    if (target == null) return;
+
+    final clamped = target.clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    if ((clamped - position.pixels).abs() < 1) return;
+    if (animate) {
+      _tabScrollController.animateTo(
+        clamped,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+      );
+    } else {
+      _tabScrollController.jumpTo(clamped);
+    }
   }
 
   void _onAdd() {
@@ -126,6 +198,8 @@ class _PreparationScreenState extends ConsumerState<PreparationScreen>
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
             child: SingleChildScrollView(
+              key: _tabBarKey,
+              controller: _tabScrollController,
               scrollDirection: Axis.horizontal,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
@@ -136,6 +210,7 @@ class _PreparationScreenState extends ConsumerState<PreparationScreen>
                       children: List.generate(_tabLabels.length, (i) {
                         final active = _tab.index == i;
                         return Padding(
+                          key: _tabKeys[i],
                           padding: const EdgeInsets.only(right: 8),
                           child: Semantics(
                             button: true,

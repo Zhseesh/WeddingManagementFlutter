@@ -383,6 +383,7 @@ class AppTheme {
           statusBarBrightness: brightness,
           systemNavigationBarColor: p.base,
           systemNavigationBarDividerColor: p.base,
+          systemNavigationBarContrastEnforced: false,
           systemNavigationBarIconBrightness:
               isDark ? Brightness.light : Brightness.dark,
         ),

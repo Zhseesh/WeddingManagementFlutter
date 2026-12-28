@@ -62,6 +62,7 @@ class _MainShellState extends ConsumerState<MainShell> {
         statusBarBrightness: neu.isDark ? Brightness.dark : Brightness.light,
         systemNavigationBarColor: neu.base,
         systemNavigationBarDividerColor: neu.base,
+        systemNavigationBarContrastEnforced: false,
         systemNavigationBarIconBrightness:
             neu.isDark ? Brightness.light : Brightness.dark,
       ),
