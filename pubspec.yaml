@@ -1,7 +1,7 @@
 name: weddingmanagementf
 description: "Wedding Management"
 publish_to: 'none'
-version: 1.4.3+16
+version: 1.4.4+17
 
 environment:
   sdk: '>=3.14.0 <4.0.0'
