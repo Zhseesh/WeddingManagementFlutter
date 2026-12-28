@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:weddingmanagementf/app/theme/app_theme.dart';
@@ -60,14 +59,21 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               NeuContainer(
-                style: NeuStyle.inset,
-                radius: 48,
-                width: 96,
-                height: 96,
-                color: palette.softPrimary,
-                distance: 4,
-                blur: 8,
-                child: Icon(LucideIcons.heart, size: 44, color: palette.primary),
+                style: NeuStyle.extruded,
+                radius: 34,
+                color: palette.base,
+                distance: 5,
+                blur: 10,
+                padding: const EdgeInsets.all(8),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(26),
+                  child: Image.asset(
+                    'assets/icon/app_icon.png',
+                    width: 112,
+                    height: 112,
+                    fit: BoxFit.cover,
+                  ),
+                ),
               ),
               const SizedBox(height: 20),
               Text(

@@ -1,17 +1,60 @@
-# weddingmanagementf
+<p align="center">
+  <img src="assets/icon/app_icon.png" width="160" alt="Logo Wedding Management" />
+</p>
 
-A new Flutter project.
+<h1 align="center">Wedding Management</h1>
 
-## Getting Started
+<p align="center">
+  Aplikasi perencanaan pernikahan dengan nuansa neumorphism untuk mengelola persiapan, vendor, tamu, anggaran, dan pembayaran dalam satu tempat.
+</p>
 
-This project is a starting point for a Flutter application.
+## Fitur
 
-A few resources to get you started if this is your first Flutter project:
+- **Dashboard** ringkasan hari menuju pernikahan, total anggaran, pembayaran, dan progres.
+- **Persiapan** untuk mengelola vendor, checklist, lamaran, seserahan, pengingat, dan tamu undangan.
+- **Keuangan** untuk mencatat anggaran, transaksi pemasukan dan pengeluaran, serta cicilan pembayaran.
+- **Laporan** dengan filter periode dan ekspor laporan PDF.
+- **Profil** untuk mengatur data pernikahan, kategori, tema warna, dan cadangan data.
+- **Backup & Restore** data dalam format JSON.
+- **Notifikasi pengingat** untuk jadwal dan pembayaran.
+- **Tema light dan dark** dengan kontrol neumorphism yang konsisten.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Teknologi
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Flutter 3.50 dan Dart 3.14
+- Riverpod untuk state management
+- GoRouter untuk navigasi
+- SQLite (`sqflite`) untuk penyimpanan lokal
+- `fl_chart` untuk grafik keuangan
+- `flutter_local_notifications` untuk pengingat
+- `google_fonts` dan `lucide_icons_flutter` untuk tipografi dan ikon
+
+## Logo
+
+Logo aplikasi tersedia di `assets/icon/app_icon.png` dengan sumber vektor di `assets/icon/app_icon.svg`. Logo yang sama digunakan untuk ikon launcher Android dan tampilan splash screen neumorphism.
+
+## Menjalankan Proyek
+
+```bash
+flutter pub get
+flutter run
+```
+
+## Verifikasi
+
+```bash
+flutter analyze
+flutter test
+```
+
+## Struktur Singkat
+
+```text
+lib/
+  app/            konfigurasi aplikasi, tema, router, dan shell utama
+  core/           database, layanan, utilitas, dan widget neumorphism
+  features/       modul fitur per area aplikasi
+assets/
+  icon/           logo aplikasi
+test/             unit test dan widget test
+```

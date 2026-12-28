@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4F6FC"/>
+      <stop offset="0.55" stop-color="#E3E6F0"/>
+      <stop offset="1" stop-color="#CDD4E4"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#917DFF"/>
+      <stop offset="0.5" stop-color="#6546E8"/>
+      <stop offset="1" stop-color="#4A2FC4"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F8F9FE"/>
+      <stop offset="1" stop-color="#D9DFEE"/>
+    </linearGradient>
+    <linearGradient id="heart" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B74FF"/>
+      <stop offset="1" stop-color="#5A3BD8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.3" cy="0.22" r="0.7">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur8" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <filter id="blur14" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="15"/>
+    </filter>
+    <clipPath id="tileClip">
+      <rect x="64" y="64" width="896" height="896" rx="216"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#tileClip)">
+  <rect x="64" y="64" width="896" height="896" rx="216" fill="url(#bg)"/>
+  <rect x="70" y="70" width="884" height="884" rx="210" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="6"/>
+  <ellipse cx="360" cy="310" rx="330" ry="250" fill="url(#glow)"/>
+
+  <!-- Mini calendar-heart badge -->
+  <g>
+    <rect x="398" y="206" width="228" height="212" rx="50" fill="#AEB6CC" opacity="0.45" filter="url(#blur14)"/>
+    <rect x="390" y="196" width="228" height="212" rx="50" fill="#FFFFFF" opacity="0.55" filter="url(#blur8)"/>
+    <rect x="398" y="204" width="228" height="212" rx="50" fill="url(#badge)"/>
+    <rect x="401" y="207" width="222" height="206" rx="47" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4"/>
+    <rect x="452" y="174" width="26" height="64" rx="13" fill="#6546E8"/>
+    <rect x="546" y="174" width="26" height="64" rx="13" fill="#6546E8"/>
+    <rect x="448" y="238" width="128" height="10" rx="5" fill="#6546E8" opacity="0.22"/>
+
+    <path d="M512 372 C493 354 463 332 463 301 C463 277 480 260 502 260 C516 260 527 268 512 286 C497 268 508 260 522 260 C544 260 561 277 561 301 C561 332 531 354 512 372 Z" fill="#AEB6CC" opacity="0.45" transform="translate(8 10)" filter="url(#blur8)"/>
+    <path d="M512 362 C493 344 463 322 463 291 C463 267 480 250 502 250 C516 250 527 258 512 276 C497 258 508 250 522 250 C544 250 561 267 561 291 C561 322 531 344 512 362 Z" fill="url(#heart)"/>
+    <path d="M512 351 C497 336 473 318 473 293 C473 276 485 263 501 263 C509 263 514 268 512 274 C510 268 515 263 523 263 C539 263 551 276 551 293 C551 318 527 336 512 351 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="4"/>
+  </g>
+
+  <!-- Interlocking neumorphic rings -->
+  <g>
+    <circle cx="412" cy="660" r="146" fill="none" stroke="#AEB6CC" stroke-opacity="0.55" stroke-width="54" filter="url(#blur14)" transform="translate(14 18)"/>
+    <circle cx="612" cy="660" r="146" fill="none" stroke="#AEB6CC" stroke-opacity="0.55" stroke-width="54" filter="url(#blur14)" transform="translate(14 18)"/>
+    <circle cx="404" cy="652" r="146" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="54" filter="url(#blur8)" transform="translate(-12 -14)"/>
+    <circle cx="604" cy="652" r="146" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="54" filter="url(#blur8)" transform="translate(-12 -14)"/>
+    <circle cx="412" cy="660" r="146" fill="none" stroke="url(#ring)" stroke-width="48"/>
+    <circle cx="612" cy="660" r="146" fill="none" stroke="url(#ring)" stroke-width="48"/>
+  </g>
+  </g>
+</svg>

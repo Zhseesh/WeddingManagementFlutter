@@ -32,6 +32,7 @@ class _FormSheetScaffoldState extends State<FormSheetScaffold> {
   final GlobalKey _scrollKey = GlobalKey();
   double _lastKeyboardInset = 0;
   bool _revealScheduled = false;
+  bool _revealTrackKeyboard = false;
 
   @override
   void initState() {
@@ -51,8 +52,11 @@ class _FormSheetScaffoldState extends State<FormSheetScaffold> {
     super.didChangeDependencies();
     final inset = MediaQuery.viewInsetsOf(context).bottom;
     if (inset != _lastKeyboardInset) {
+      final opening = inset > _lastKeyboardInset;
       _lastKeyboardInset = inset;
-      if (inset > 0) _scheduleRevealFocused();
+      if (inset > 0) {
+        _scheduleRevealFocused(trackKeyboard: opening);
+      }
     }
   }
 
@@ -63,16 +67,19 @@ class _FormSheetScaffoldState extends State<FormSheetScaffold> {
     }
   }
 
-  void _scheduleRevealFocused() {
+  void _scheduleRevealFocused({bool trackKeyboard = false}) {
+    if (trackKeyboard) _revealTrackKeyboard = true;
     if (_revealScheduled) return;
     _revealScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _revealScheduled = false;
-      if (mounted) _revealFocused();
+      final track = _revealTrackKeyboard;
+      _revealTrackKeyboard = false;
+      if (mounted) _revealFocused(trackKeyboard: track);
     });
   }
 
-  void _revealFocused() {
+  void _revealFocused({bool trackKeyboard = false}) {
     if (!_scrollController.hasClients) return;
     final focusContext = FocusManager.instance.primaryFocus?.context;
     final viewportContext = _scrollKey.currentContext;
@@ -98,7 +105,7 @@ class _FormSheetScaffoldState extends State<FormSheetScaffold> {
         mediaQuery.size.height - mediaQuery.viewInsets.bottom;
     final visibleBottom =
         viewportBottom < keyboardTop ? viewportBottom : keyboardTop;
-    const margin = 16.0;
+    const margin = 28.0;
     final maxVisibleBottom = visibleBottom - margin;
     final minVisibleTop = viewportTop + margin;
 
@@ -117,11 +124,17 @@ class _FormSheetScaffoldState extends State<FormSheetScaffold> {
       position.maxScrollExtent,
     );
     if ((clamped - position.pixels).abs() < 1) return;
-    _scrollController.animateTo(
-      clamped,
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOutCubic,
-    );
+    if (trackKeyboard) {
+      // Ikuti animasi keyboard per frame agar konten naik bersamaan dengan
+      // keyboard tanpa menunggu keyboard selesai terbuka.
+      _scrollController.jumpTo(clamped);
+    } else {
+      _scrollController.animateTo(
+        clamped,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+      );
+    }
   }
 
   @override
