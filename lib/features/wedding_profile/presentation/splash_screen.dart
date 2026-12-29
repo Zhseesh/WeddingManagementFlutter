@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -141,8 +142,21 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   @override
   Widget build(BuildContext context) {
     final palette = AppTheme.of(context);
-    return Scaffold(
-      body: Stack(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness:
+            palette.isDark ? Brightness.light : Brightness.dark,
+        statusBarBrightness:
+            palette.isDark ? Brightness.dark : Brightness.light,
+        systemNavigationBarColor: palette.base,
+        systemNavigationBarDividerColor: palette.base,
+        systemNavigationBarContrastEnforced: false,
+        systemNavigationBarIconBrightness:
+            palette.isDark ? Brightness.light : Brightness.dark,
+      ),
+      child: Scaffold(
+        body: Stack(
         children: [
           Positioned.fill(
             child: AnimatedBuilder(
@@ -280,6 +294,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             ),
           ),
         ],
+      ),
       ),
     );
   }
