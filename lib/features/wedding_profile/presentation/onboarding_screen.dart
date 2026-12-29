@@ -95,76 +95,81 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 4, 24, 20),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 220),
-                  switchInCurve: Curves.easeOut,
-                  switchOutCurve: Curves.easeIn,
-                  child: isLast
-                      ? NeuButton(
-                          key: const ValueKey('onboarding-start'),
-                          label: 'Mulai Sekarang',
-                          variant: NeuButtonVariant.primary,
-                          expand: true,
-                          minHeight: 50,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 14,
+                child: SizedBox(
+                  height: 50,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    switchInCurve: Curves.easeOut,
+                    switchOutCurve: Curves.easeIn,
+                    child: isLast
+                        ? NeuButton(
+                            key: const ValueKey('onboarding-start'),
+                            label: 'Mulai Sekarang',
+                            variant: NeuButtonVariant.primary,
+                            expand: true,
+                            minHeight: 50,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 14,
+                            ),
+                            onPressed: _finish,
+                          )
+                        : Row(
+                            key: const ValueKey('onboarding-nav'),
+                            children: [
+                              NeuButton(
+                                label: 'Lewati',
+                                variant: NeuButtonVariant.surface,
+                                minHeight: 50,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                  vertical: 10,
+                                ),
+                                onPressed: _finish,
+                              ),
+                              Expanded(
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: List.generate(_pages.length, (i) {
+                                    final active = i == _currentPage;
+                                    return AnimatedContainer(
+                                      duration: const Duration(
+                                        milliseconds: 200,
+                                      ),
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 4,
+                                      ),
+                                      width: 8,
+                                      height: 8,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: active
+                                            ? palette.primary
+                                            : palette.base,
+                                        border: active
+                                            ? null
+                                            : Border.all(
+                                                color: palette.line,
+                                                width: 1.4,
+                                              ),
+                                      ),
+                                    );
+                                  }),
+                                ),
+                              ),
+                              NeuButton(
+                                label: 'Lanjut',
+                                variant: NeuButtonVariant.primary,
+                                minHeight: 50,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 22,
+                                  vertical: 10,
+                                ),
+                                onPressed: _next,
+                              ),
+                            ],
                           ),
-                          onPressed: _finish,
-                        )
-                      : Row(
-                          key: const ValueKey('onboarding-nav'),
-                          children: [
-                            NeuButton(
-                              label: 'Lewati',
-                              variant: NeuButtonVariant.surface,
-                              minHeight: 46,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 10,
-                              ),
-                              onPressed: _finish,
-                            ),
-                            Expanded(
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: List.generate(_pages.length, (i) {
-                                  final active = i == _currentPage;
-                                  return AnimatedContainer(
-                                    duration: const Duration(milliseconds: 200),
-                                    margin: const EdgeInsets.symmetric(
-                                      horizontal: 4,
-                                    ),
-                                    width: 8,
-                                    height: 8,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: active
-                                          ? palette.primary
-                                          : palette.base,
-                                      border: active
-                                          ? null
-                                          : Border.all(
-                                              color: palette.line,
-                                              width: 1.4,
-                                            ),
-                                    ),
-                                  );
-                                }),
-                              ),
-                            ),
-                            NeuButton(
-                              label: 'Lanjut',
-                              variant: NeuButtonVariant.primary,
-                              minHeight: 46,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 22,
-                                vertical: 10,
-                              ),
-                              onPressed: _next,
-                            ),
-                          ],
-                        ),
+                  ),
                 ),
               ),
             ],
@@ -202,27 +207,39 @@ class _OnboardingPageView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            page.title,
-            textAlign: TextAlign.center,
-            style: textTheme.headlineSmall?.copyWith(
-              fontSize: 26,
-              fontWeight: FontWeight.w800,
-              height: 1.18,
-              letterSpacing: -0.6,
-              color: palette.ink,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 62),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Text(
+                page.title,
+                textAlign: TextAlign.center,
+                style: textTheme.headlineSmall?.copyWith(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  height: 1.18,
+                  letterSpacing: -0.6,
+                  color: palette.ink,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(
-              page.description,
-              textAlign: TextAlign.center,
-              style: textTheme.bodyMedium?.copyWith(
-                fontSize: 13.5,
-                height: 1.55,
-                color: palette.muted,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 84),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Text(
+                  page.description,
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontSize: 13.5,
+                    height: 1.55,
+                    color: palette.muted,
+                  ),
+                ),
               ),
             ),
           ),
